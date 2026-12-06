@@ -170,13 +170,13 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
               value={schoolCode}
               onChange={(e) => setSchoolCode(e.target.value.toUpperCase())}
               maxLength={VALIDATION.SCHOOL_CODE_MAX}
-              placeholder="ABB6070"
+              placeholder="ABC1234"
               disabled={submitting}
               autoComplete="off"
               className="w-full h-12 px-4 text-sm font-mono uppercase text-slate-900 bg-white/85 border border-slate-900/10 rounded-2xl placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 focus:border-[#007AFF] disabled:opacity-60 transition-all"
             />
             <p className="mt-2 text-xs text-slate-500">
-              Example: <span className="font-mono text-slate-700">ABB6070</span>
+              Example: <span className="font-mono text-slate-700">ABC1234</span>
             </p>
           </div>
 
