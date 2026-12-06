@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   CheckCircle2,
+  Download,
   FileCode2,
   Image as ImageIcon,
   Loader2,
+  QrCode,
   Upload,
   X,
 } from 'lucide-react';
@@ -25,6 +29,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
 
   const [draggingRoz, setDraggingRoz] = useState(false);
   const [draggingSlip, setDraggingSlip] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -43,6 +48,15 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
     setSlipPreviewUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [paymentSlipFile]);
+
+  useEffect(() => {
+    if (!qrModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQrModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [qrModalOpen]);
 
   const handleSelectRoz = (file: File | null) => {
     setError(null);
@@ -292,13 +306,23 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
 
         {/* Group 03: Payment Slip Image */}
         <section className="ios-glass-surface rounded-[24px] p-6 md:p-7 flex flex-col">
-          <div className="mb-5">
-            <h2 className="text-base font-semibold text-slate-900">
-              03. Payment Slip (Image)
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Attach a screenshot or photo of your transfer receipt.
-            </p>
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-slate-900">
+                03. Payment Slip (Image)
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Attach a screenshot or photo of your transfer receipt.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setQrModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
+            >
+              <QrCode className="w-3.5 h-3.5 text-[#007AFF]" aria-hidden="true" />
+              QR Code
+            </button>
           </div>
 
           <input
@@ -431,6 +455,88 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
           </button>
         </div>
       </div>
+
+      {/* Centered Liquid Glass Payment QR Popup Window */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {qrModalOpen && (
+              <motion.div
+                key="qr-modal-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-md"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="payment-qr-modal-title"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setQrModalOpen(false);
+                }}
+              >
+                <motion.div
+                  key="qr-modal-sheet"
+                  initial={{ opacity: 0, scale: 0.93, y: 14 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="w-full max-w-md ios-glass-modal rounded-[28px] overflow-hidden flex flex-col max-h-[92vh]"
+                >
+                  <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-900/[0.06]">
+                    <div className="min-w-0">
+                      <h2
+                        id="payment-qr-modal-title"
+                        className="text-base font-semibold text-slate-900"
+                      >
+                        Payment QR Code
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Scan DuitNow QR to pay, then upload your slip
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setQrModalOpen(false)}
+                      aria-label="Close QR code window"
+                      className="w-9 h-9 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="p-5 overflow-auto bg-slate-900/[0.025] flex items-center justify-center">
+                    <img
+                      src="/assets/aistudio/IMG_2105_49c91e9f.JPG"
+                      alt="AEON Bank DuitNow Payment QR Code for xKINGx"
+                      referrerPolicy="no-referrer"
+                      className="w-full max-h-[65vh] object-contain rounded-2xl border border-white/90 shadow-lg bg-white"
+                    />
+                  </div>
+
+                  <div className="px-6 py-4 bg-slate-900/[0.02] border-t border-slate-900/[0.06] flex items-center justify-between gap-3">
+                    <a
+                      href="/assets/aistudio/IMG_2105_49c91e9f.JPG"
+                      download="Subs2extender_DuitNow_QR.jpg"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
+                    >
+                      <Download className="w-3.5 h-3.5 text-[#007AFF]" aria-hidden="true" />
+                      Save QR Image
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setQrModalOpen(false)}
+                      className="px-5 py-2 text-xs font-medium text-white ios-btn-primary rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </form>
   );
 }
