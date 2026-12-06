@@ -1,0 +1,6 @@
+{
+  "name": "Subs2extender",
+  "description": "School timetable extension portal where teachers submit school codes, .roz files, and payment slips, and admins upload main.spl and .rox files for teachers to download.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Apple iOS 27 Luminous Atmospheric Canvas */
+.ios-canvas {
+  background-color: #f2f4f8;
+  background-image:
+    radial-gradient(62% 50% at 8% 0%, rgba(191, 219, 254, 0.52) 0%, rgba(242, 244, 248, 0) 68%),
+    radial-gradient(54% 46% at 94% 6%, rgba(219, 234, 254, 0.45) 0%, rgba(242, 244, 248, 0) 64%),
+    radial-gradient(48% 42% at 50% 100%, rgba(226, 232, 240, 0.48) 0%, rgba(242, 244, 248, 0) 70%);
+  background-attachment: fixed;
+}
+
+/* Liquid Glass Navigation Chrome (Floating Sidebar, Top Bar, Bottom Dock) */
+.ios-glass-chrome {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 32px -12px rgba(15, 23, 42, 0.09),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Inset Grouped Glass Surface */
+.ios-glass-surface {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 8px 28px -12px rgba(15, 23, 42, 0.07),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Centered Liquid Glass Modal Sheet */
+.ios-glass-modal {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(40px) saturate(210%);
+  -webkit-backdrop-filter: blur(40px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 32px 72px -16px rgba(15, 23, 42, 0.24),
+    0 8px 20px -6px rgba(15, 23, 42, 0.1);
+}
+
+/* Tactile Apple System Blue Button Bevel */
+.ios-btn-primary {
+  background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 6px 16px -6px rgba(0, 122, 255, 0.45);
+}
+
+.ios-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0d7ef8 0%, #006be0 100%);
+}
+
+.ios-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Tactile Apple System Green Button Bevel */
+.ios-btn-green {
+  background: linear-gradient(180deg, #28a745 0%, #1e8e3e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 16px -6px rgba(30, 142, 62, 0.4);
+}
+
+.ios-btn-green:hover:not(:disabled) {
+  background: linear-gradient(180deg, #23983e 0%, #197c35 100%);
+}
+
+.ios-btn-green:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Secondary Translucent Glass Button */
+.ios-btn-glass {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ios-btn-glass:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.ios-btn-glass:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

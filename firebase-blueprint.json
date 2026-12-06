@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "Submission": {
+      "title": "Submission",
+      "description": "Teacher timetable extension request containing school code, short name, uploaded .roz metadata, payment slip metadata, and admin-uploaded main.spl and .rox output metadata.",
+      "type": "object",
+      "properties": {
+        "schoolCode": {
+          "type": "string",
+          "description": "Official school code (e.g. ABB6070).",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "schoolShortName": {
+          "type": "string",
+          "description": "Short school abbreviation or name (e.g. SKAS).",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9 .\\-_/()'&]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the teacher who submitted the request.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherName": {
+          "type": "string",
+          "description": "Display name of the submitting teacher.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "teacherEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the submitting teacher (PII, restricted to owner and admin).",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "status": {
+          "type": "string",
+          "description": "Processing status of the extension request.",
+          "enum": ["pending", "completed"]
+        },
+        "rozFileName": {
+          "type": "string",
+          "description": "Original filename of the teacher-uploaded .roz file.",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^.+\\.[rR][oO][zZ]$"
+        },
+        "rozFileSize": {
+          "type": "number",
+          "description": "Byte size of the uploaded .roz file (1 byte to 10 MB)."
+        },
+        "rozChunkCount": {
+          "type": "number",
+          "description": "Number of binary chunks stored for the .roz file (1 to 25)."
+        },
+        "paymentSlipName": {
+          "type": "string",
+          "description": "Original filename of the uploaded payment slip image.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "paymentSlipMime": {
+          "type": "string",
+          "description": "MIME type of the stored payment slip image.",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "paymentSlipSize": {
+          "type": "number",
+          "description": "Byte size of the payment slip image (1 byte to 5 MB)."
+        },
+        "paymentSlipChunkCount": {
+          "type": "number",
+          "description": "Number of chunks stored for the payment slip image (1 to 15)."
+        },
+        "splFileName": {
+          "type": "string",
+          "description": "Admin-uploaded main.spl filename.",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^.+\\.[sS][pP][lL]$"
+        },
+        "splFileSize": {
+          "type": "number",
+          "description": "Byte size of the admin-uploaded main.spl file (1 byte to 10 MB)."
+        },
+        "splChunkCount": {
+          "type": "number",
+          "description": "Number of binary chunks stored for main.spl (1 to 25)."
+        },
+        "roxFileName": {
+          "type": "string",
+          "description": "Admin-uploaded .rox filename.",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^.+\\.[rR][oO][xX]$"
+        },
+        "roxFileSize": {
+          "type": "number",
+          "description": "Byte size of the admin-uploaded .rox file (1 byte to 10 MB)."
+        },
+        "roxChunkCount": {
+          "type": "number",
+          "description": "Number of binary chunks stored for the .rox file (1 to 25)."
+        },
+        "adminNote": {
+          "type": "string",
+          "description": "Optional note left by the admin when uploading main.spl and .rox.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "processedByUid": {
+          "type": "string",
+          "description": "Firebase UID of the admin who uploaded the processed files.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        },
+        "processedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin uploaded the extension files."
+        }
+      },
+      "required": [
+        "schoolCode",
+        "schoolShortName",
+        "teacherUid",
+        "teacherName",
+        "teacherEmail",
+        "status",
+        "rozFileName",
+        "rozFileSize",
+        "rozChunkCount",
+        "paymentSlipName",
+        "paymentSlipMime",
+        "paymentSlipSize",
+        "paymentSlipChunkCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FileChunk": {
+      "title": "FileChunk",
+      "description": "Chunked base64 file segment stored under a submission for .roz, payment slip image, main.spl, or .rox files.",
+      "type": "object",
+      "properties": {
+        "fileKind": {
+          "type": "string",
+          "description": "Category of file represented by this chunk.",
+          "enum": ["roz", "payment_slip", "main_spl", "rox"]
+        },
+        "chunkIndex": {
+          "type": "number",
+          "description": "Zero-based index of this chunk."
+        },
+        "totalChunks": {
+          "type": "number",
+          "description": "Total chunk count for this file."
+        },
+        "data": {
+          "type": "string",
+          "description": "Base64-encoded binary segment (max 600,000 characters).",
+          "minLength": 1,
+          "maxLength": 600000
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "description": "Firebase UID of the user who uploaded this chunk.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chunk was written."
+        }
+      },
+      "required": [
+        "fileKind",
+        "chunkIndex",
+        "totalChunks",
+        "data",
+        "uploadedByUid",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Allowlist record granting admin privileges to a specific user UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the administrator.",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "addedByUid": {
+          "type": "string",
+          "description": "Firebase UID of the administrator who created this record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "addedByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Compact submission metadata documents submitted by teachers and fulfilled by admins."
+    },
+    "/submissions/{submissionId}/files/{chunkId}": {
+      "schema": { "$ref": "#/entities/FileChunk" },
+      "description": "On-demand binary file chunks (.roz, payment slip image, main.spl, .rox) scoped to each submission."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Database-backed administrator allowlist documents keyed by Firebase UID."
+    }
+  }
+}

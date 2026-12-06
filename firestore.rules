@@ -1,0 +1,335 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'kingnothing5457@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Synchronized verbatim with firebase-blueprint.json)
+    // =========================================================================
+    function isValidSubmissionBase(data) {
+      return data.schoolCode is string
+        && data.schoolCode.size() >= 2
+        && data.schoolCode.size() <= 20
+        && data.schoolCode.matches('^[A-Z0-9\\-]+$')
+        && data.schoolShortName is string
+        && data.schoolShortName.size() >= 1
+        && data.schoolShortName.size() <= 40
+        && data.schoolShortName.matches('^[a-zA-Z0-9 .\\-_/()\'&]+$')
+        && data.teacherUid is string
+        && isValidId(data.teacherUid)
+        && data.teacherName is string
+        && data.teacherName.size() >= 1
+        && data.teacherName.size() <= 100
+        && data.teacherEmail is string
+        && data.teacherEmail.size() >= 3
+        && data.teacherEmail.size() <= 150
+        && data.status is string
+        && data.status in ['pending', 'completed']
+        && data.rozFileName is string
+        && data.rozFileName.size() >= 5
+        && data.rozFileName.size() <= 150
+        && data.rozFileName.matches('^.+\\.[rR][oO][zZ]$')
+        && data.rozFileSize is int
+        && data.rozFileSize >= 1
+        && data.rozFileSize <= 10485760
+        && data.rozChunkCount is int
+        && data.rozChunkCount >= 1
+        && data.rozChunkCount <= 25
+        && data.paymentSlipName is string
+        && data.paymentSlipName.size() >= 1
+        && data.paymentSlipName.size() <= 150
+        && data.paymentSlipMime is string
+        && data.paymentSlipMime in ['image/jpeg', 'image/png', 'image/webp']
+        && data.paymentSlipSize is int
+        && data.paymentSlipSize >= 1
+        && data.paymentSlipSize <= 5242880
+        && data.paymentSlipChunkCount is int
+        && data.paymentSlipChunkCount >= 1
+        && data.paymentSlipChunkCount <= 15
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmissionCreate(data) {
+      return data.keys().hasAll([
+          'schoolCode', 'schoolShortName', 'teacherUid', 'teacherName',
+          'teacherEmail', 'status', 'rozFileName', 'rozFileSize',
+          'rozChunkCount', 'paymentSlipName', 'paymentSlipMime',
+          'paymentSlipSize', 'paymentSlipChunkCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'schoolCode', 'schoolShortName', 'teacherUid', 'teacherName',
+          'teacherEmail', 'status', 'rozFileName', 'rozFileSize',
+          'rozChunkCount', 'paymentSlipName', 'paymentSlipMime',
+          'paymentSlipSize', 'paymentSlipChunkCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidSubmissionBase(data)
+        && data.teacherUid == request.auth.uid
+        && data.status == 'pending'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSubmissionFulfilled(data) {
+      return data.keys().hasAll([
+          'schoolCode', 'schoolShortName', 'teacherUid', 'teacherName',
+          'teacherEmail', 'status', 'rozFileName', 'rozFileSize',
+          'rozChunkCount', 'paymentSlipName', 'paymentSlipMime',
+          'paymentSlipSize', 'paymentSlipChunkCount', 'createdAt', 'updatedAt',
+          'splFileName', 'splFileSize', 'splChunkCount',
+          'roxFileName', 'roxFileSize', 'roxChunkCount',
+          'processedByUid', 'processedAt'
+        ])
+        && data.keys().hasOnly([
+          'schoolCode', 'schoolShortName', 'teacherUid', 'teacherName',
+          'teacherEmail', 'status', 'rozFileName', 'rozFileSize',
+          'rozChunkCount', 'paymentSlipName', 'paymentSlipMime',
+          'paymentSlipSize', 'paymentSlipChunkCount', 'createdAt', 'updatedAt',
+          'splFileName', 'splFileSize', 'splChunkCount',
+          'roxFileName', 'roxFileSize', 'roxChunkCount',
+          'adminNote', 'processedByUid', 'processedAt'
+        ])
+        && isValidSubmissionBase(data)
+        && data.status == 'completed'
+        && data.splFileName is string
+        && data.splFileName.size() >= 5
+        && data.splFileName.size() <= 150
+        && data.splFileName.matches('^.+\\.[sS][pP][lL]$')
+        && data.splFileSize is int
+        && data.splFileSize >= 1
+        && data.splFileSize <= 10485760
+        && data.splChunkCount is int
+        && data.splChunkCount >= 1
+        && data.splChunkCount <= 25
+        && data.roxFileName is string
+        && data.roxFileName.size() >= 5
+        && data.roxFileName.size() <= 150
+        && data.roxFileName.matches('^.+\\.[rR][oO][xX]$')
+        && data.roxFileSize is int
+        && data.roxFileSize >= 1
+        && data.roxFileSize <= 10485760
+        && data.roxChunkCount is int
+        && data.roxChunkCount >= 1
+        && data.roxChunkCount <= 25
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 300))
+        && data.processedByUid is string
+        && isValidId(data.processedByUid)
+        && data.processedByUid == request.auth.uid
+        && data.processedAt is timestamp
+        && data.processedAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidFileChunk(data) {
+      return data.keys().hasAll([
+          'fileKind', 'chunkIndex', 'totalChunks', 'data', 'uploadedByUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fileKind', 'chunkIndex', 'totalChunks', 'data', 'uploadedByUid', 'createdAt'
+        ])
+        && data.fileKind is string
+        && data.fileKind in ['roz', 'payment_slip', 'main_spl', 'rox']
+        && data.chunkIndex is int
+        && data.chunkIndex >= 0
+        && data.chunkIndex < 25
+        && data.totalChunks is int
+        && data.totalChunks >= 1
+        && data.totalChunks <= 25
+        && data.chunkIndex < data.totalChunks
+        && data.data is string
+        && data.data.size() >= 1
+        && data.data.size() <= 600000
+        && data.uploadedByUid is string
+        && isValidId(data.uploadedByUid)
+        && data.uploadedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'addedByUid', 'createdAt'])
+        && data.keys().hasOnly(['email', 'addedByUid', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 150
+        && data.addedByUid is string
+        && isValidId(data.addedByUid)
+        && data.addedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // =========================================================================
+    // Collection: /submissions/{submissionId}
+    // =========================================================================
+    match /submissions/{submissionId} {
+      // PII Isolation: Only owning teacher or verified admin can read or list
+      allow get: if isVerifiedUser()
+        && isValidId(submissionId)
+        && (existing().teacherUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (existing().teacherUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSubmissionCreate(incoming());
+
+      // Action-Based Update: Only verified admin can fulfill/update output files
+      allow update: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSubmissionFulfilled(incoming())
+        && isAdmin()
+        && incoming().teacherUid == existing().teacherUid
+        && incoming().teacherName == existing().teacherName
+        && incoming().teacherEmail == existing().teacherEmail
+        && incoming().schoolCode == existing().schoolCode
+        && incoming().schoolShortName == existing().schoolShortName
+        && incoming().rozFileName == existing().rozFileName
+        && incoming().rozFileSize == existing().rozFileSize
+        && incoming().rozChunkCount == existing().rozChunkCount
+        && incoming().paymentSlipName == existing().paymentSlipName
+        && incoming().paymentSlipMime == existing().paymentSlipMime
+        && incoming().paymentSlipSize == existing().paymentSlipSize
+        && incoming().paymentSlipChunkCount == existing().paymentSlipChunkCount
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'splFileName', 'splFileSize', 'splChunkCount',
+          'roxFileName', 'roxFileSize', 'roxChunkCount',
+          'adminNote', 'processedByUid', 'processedAt', 'updatedAt'
+        ]);
+
+      // Teachers may cancel only their own pending submissions; admins may remove any
+      allow delete: if isVerifiedUser()
+        && isValidId(submissionId)
+        && (
+          isAdmin()
+          || (existing().teacherUid == request.auth.uid && existing().status == 'pending')
+        );
+
+      // =======================================================================
+      // Subcollection: /submissions/{submissionId}/files/{chunkId}
+      // =======================================================================
+      match /files/{chunkId} {
+        allow get: if isVerifiedUser()
+          && isValidId(submissionId)
+          && isValidId(chunkId)
+          && exists(/databases/$(database)/documents/submissions/$(submissionId))
+          && (
+            isAdmin()
+            || get(/databases/$(database)/documents/submissions/$(submissionId)).data.teacherUid == request.auth.uid
+          );
+
+        allow list: if isVerifiedUser()
+          && isValidId(submissionId)
+          && exists(/databases/$(database)/documents/submissions/$(submissionId))
+          && (
+            isAdmin()
+            || get(/databases/$(database)/documents/submissions/$(submissionId)).data.teacherUid == request.auth.uid
+          );
+
+        allow create: if isVerifiedUser()
+          && isValidId(submissionId)
+          && isValidId(chunkId)
+          && isValidFileChunk(incoming())
+          && exists(/databases/$(database)/documents/submissions/$(submissionId))
+          && (
+            (isAdmin() && incoming().fileKind in ['main_spl', 'rox'])
+            || (
+              get(/databases/$(database)/documents/submissions/$(submissionId)).data.teacherUid == request.auth.uid
+              && get(/databases/$(database)/documents/submissions/$(submissionId)).data.status == 'pending'
+              && incoming().fileKind in ['roz', 'payment_slip']
+            )
+          );
+
+        allow update: if isVerifiedUser()
+          && isValidId(submissionId)
+          && isValidId(chunkId)
+          && isValidFileChunk(incoming())
+          && exists(/databases/$(database)/documents/submissions/$(submissionId))
+          && isAdmin()
+          && incoming().fileKind in ['main_spl', 'rox']
+          && existing().fileKind == incoming().fileKind
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'data', 'chunkIndex', 'totalChunks', 'uploadedByUid', 'createdAt'
+          ]);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(submissionId)
+          && isValidId(chunkId)
+          && exists(/databases/$(database)/documents/submissions/$(submissionId))
+          && (
+            isAdmin()
+            || (
+              get(/databases/$(database)/documents/submissions/$(submissionId)).data.teacherUid == request.auth.uid
+              && get(/databases/$(database)/documents/submissions/$(submissionId)).data.status == 'pending'
+              && existing().fileKind in ['roz', 'payment_slip']
+            )
+          );
+      }
+    }
+
+    // =========================================================================
+    // Collection: /admins/{adminUid}
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser()
+        && isValidId(adminUid)
+        && (request.auth.uid == adminUid || isAdmin());
+
+      allow list: if isVerifiedUser() && isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && isAdmin();
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(adminUid)
+        && isAdmin();
+    }
+  }
+}
