@@ -339,14 +339,14 @@ export function SubmissionsList({
                             onClick={() =>
                               handleDownload(item.id, 'rox', item.roxFileName!)
                             }
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white ios-btn-green disabled:opacity-55 rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white ios-btn-green disabled:opacity-55 rounded-full transition-all cursor-pointer max-w-full sm:whitespace-nowrap min-h-[38px]"
                           >
                             {roxBusy ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
                             ) : (
-                              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             )}
-                            <span className="font-mono max-w-[160px] truncate">
+                            <span className="font-mono break-all sm:break-normal">
                               {item.roxFileName}
                             </span>
                           </button>
