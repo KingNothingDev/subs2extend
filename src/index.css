@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
@@ -20,7 +21,7 @@
   }
 }
 
-/* Apple iOS 27 Luminous Atmospheric Canvas */
+/* Apple iOS 27 Luminous Atmospheric Canvas (Light & Dark) */
 .ios-canvas {
   background-color: #f2f4f8;
   background-image:
@@ -28,6 +29,15 @@
     radial-gradient(54% 46% at 94% 6%, rgba(219, 234, 254, 0.45) 0%, rgba(242, 244, 248, 0) 64%),
     radial-gradient(48% 42% at 50% 100%, rgba(226, 232, 240, 0.48) 0%, rgba(242, 244, 248, 0) 70%);
   background-attachment: fixed;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.dark .ios-canvas {
+  background-color: #090d16;
+  background-image:
+    radial-gradient(60% 50% at 10% 0%, rgba(10, 132, 255, 0.16) 0%, rgba(9, 13, 22, 0) 65%),
+    radial-gradient(52% 46% at 92% 8%, rgba(56, 189, 248, 0.1) 0%, rgba(9, 13, 22, 0) 62%),
+    radial-gradient(50% 42% at 50% 100%, rgba(30, 41, 59, 0.35) 0%, rgba(9, 13, 22, 0) 70%);
 }
 
 /* Liquid Glass Navigation Chrome (Floating Sidebar, Top Bar, Bottom Dock) */
@@ -42,6 +52,15 @@
     0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
+.dark .ios-glass-chrome {
+  background: rgba(22, 28, 40, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 36px -14px rgba(0, 0, 0, 0.55),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
 /* Inset Grouped Glass Surface */
 .ios-glass-surface {
   background: rgba(255, 255, 255, 0.8);
@@ -54,6 +73,15 @@
     0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
+.dark .ios-glass-surface {
+  background: rgba(26, 33, 47, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 30px -12px rgba(0, 0, 0, 0.48),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
 /* Centered Liquid Glass Modal Sheet */
 .ios-glass-modal {
   background: rgba(255, 255, 255, 0.88);
@@ -64,6 +92,15 @@
     inset 0 1px 0 rgba(255, 255, 255, 1),
     0 32px 72px -16px rgba(15, 23, 42, 0.24),
     0 8px 20px -6px rgba(15, 23, 42, 0.1);
+}
+
+.dark .ios-glass-modal {
+  background: rgba(24, 30, 44, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 36px 80px -16px rgba(0, 0, 0, 0.75),
+    0 8px 22px -6px rgba(0, 0, 0, 0.5);
 }
 
 /* Tactile Apple System Blue Button Bevel */
@@ -80,6 +117,13 @@
 
 .ios-btn-primary:active:not(:disabled) {
   transform: scale(0.985);
+}
+
+.dark .ios-btn-primary {
+  background: linear-gradient(180deg, #2191ff 0%, #0a84ff 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 20px -6px rgba(10, 132, 255, 0.55);
 }
 
 /* Tactile Apple System Green Button Bevel */
@@ -113,6 +157,18 @@
 
 .ios-btn-glass:active:not(:disabled) {
   transform: scale(0.985);
+}
+
+.dark .ios-btn-glass {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.dark .ios-btn-glass:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .tabular-nums {

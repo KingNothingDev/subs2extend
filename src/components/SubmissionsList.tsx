@@ -117,22 +117,22 @@ export function SubmissionsList({
   return (
     <div className="space-y-5">
       {/* Liquid Glass KPI Summary Strip */}
-      <div className="grid grid-cols-3 ios-glass-surface rounded-[22px] divide-x divide-slate-900/[0.06]">
+      <div className="grid grid-cols-3 ios-glass-surface rounded-[22px] divide-x divide-slate-900/[0.06] dark:divide-white/[0.08]">
         <div className="px-5 py-4">
-          <p className="text-xs text-slate-500">Total Requests</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Total Requests</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums">
             {counts.total}
           </p>
         </div>
         <div className="px-5 py-4">
-          <p className="text-xs text-slate-500">Pending Upload</p>
-          <p className="mt-1 text-2xl font-semibold text-[#C26D00] font-mono tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Pending Upload</p>
+          <p className="mt-1 text-2xl font-semibold text-[#C26D00] dark:text-[#FF9F0A] font-mono tabular-nums">
             {counts.pending}
           </p>
         </div>
         <div className="px-5 py-4">
-          <p className="text-xs text-slate-500">Ready to Download</p>
-          <p className="mt-1 text-2xl font-semibold text-[#1E8E3E] font-mono tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Ready to Download</p>
+          <p className="mt-1 text-2xl font-semibold text-[#1E8E3E] dark:text-[#30D158] font-mono tabular-nums">
             {counts.completed}
           </p>
         </div>
@@ -140,7 +140,7 @@ export function SubmissionsList({
 
       {/* Sliding Liquid Glass Segmented Control + iOS Search Field */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="inline-flex items-center p-1 rounded-full bg-slate-900/[0.06] backdrop-blur-md self-start">
+        <div className="inline-flex items-center p-1 rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08] backdrop-blur-md self-start">
           {(
             [
               { id: 'all', label: `All (${counts.total})` },
@@ -155,14 +155,16 @@ export function SubmissionsList({
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
                 className={`relative px-4 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums min-h-[34px] ${
-                  active ? 'text-slate-950' : 'text-slate-600 hover:text-slate-900'
+                  active
+                    ? 'text-slate-950 dark:text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId={`ios-status-segment-${mode}`}
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 bg-white rounded-full shadow-xs"
+                    className="absolute inset-0 bg-white dark:bg-white/[0.16] rounded-full shadow-xs"
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
@@ -173,7 +175,7 @@ export function SubmissionsList({
 
         <div className="relative w-full sm:w-72">
           <Search
-            className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -181,7 +183,7 @@ export function SubmissionsList({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search school code or name…"
-            className="w-full h-10 pl-10 pr-4 text-sm text-slate-900 bg-white/80 backdrop-blur-md border border-white/90 shadow-xs rounded-full placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 focus:border-[#007AFF] transition-all"
+            className="w-full h-10 pl-10 pr-4 text-sm text-slate-900 dark:text-slate-100 bg-white/80 dark:bg-white/[0.07] backdrop-blur-md border border-white/90 dark:border-white/12 shadow-xs rounded-full placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 dark:focus:ring-[#0A84FF]/25 focus:border-[#007AFF] dark:focus:border-[#409CFF] transition-all"
           />
         </div>
       </div>
@@ -189,7 +191,7 @@ export function SubmissionsList({
       {actionError && (
         <div
           role="alert"
-          className="text-sm text-[#D70015] bg-red-500/[0.08] border border-red-500/20 rounded-2xl px-4 py-3"
+          className="text-sm text-[#D70015] dark:text-[#FF453A] bg-red-500/[0.08] dark:bg-red-500/[0.15] border border-red-500/20 dark:border-red-400/25 rounded-2xl px-4 py-3"
         >
           {actionError}
         </div>
@@ -198,30 +200,30 @@ export function SubmissionsList({
       {/* Inset Grouped Liquid Glass List */}
       <div className="ios-glass-surface rounded-[24px] overflow-hidden">
         {loading ? (
-          <div className="divide-y divide-slate-900/[0.06]">
+          <div className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.08]">
             {[0, 1, 2].map((idx) => (
               <div
                 key={idx}
                 className="px-6 py-5 animate-pulse flex items-center justify-between gap-4"
               >
                 <div className="space-y-2.5 flex-1">
-                  <div className="h-4 w-40 bg-slate-900/10 rounded-full" />
-                  <div className="h-3 w-64 bg-slate-900/[0.06] rounded-full" />
+                  <div className="h-4 w-40 bg-slate-900/10 dark:bg-white/10 rounded-full" />
+                  <div className="h-3 w-64 bg-slate-900/[0.06] dark:bg-white/[0.06] rounded-full" />
                 </div>
-                <div className="h-9 w-32 bg-slate-900/10 rounded-full" />
+                <div className="h-9 w-32 bg-slate-900/10 dark:bg-white/10 rounded-full" />
               </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <p className="text-base font-semibold text-slate-900">
+            <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {submissions.length === 0
                 ? mode === 'admin'
                   ? 'No school submissions yet'
                   : 'No requests submitted yet'
                 : 'No matching submissions'}
             </p>
-            <p className="mt-1.5 text-sm text-slate-500 max-w-sm mx-auto">
+            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
               {submissions.length === 0
                 ? mode === 'admin'
                   ? 'Teacher submissions with school codes, .roz files, and payment slips will appear here live.'
@@ -239,7 +241,7 @@ export function SubmissionsList({
             )}
           </div>
         ) : (
-          <div className="divide-y divide-slate-900/[0.06]">
+          <div className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.08]">
             {filtered.map((item) => {
               const isReady = item.status === 'completed';
               const rozBusy = downloadingKey === `${item.id}:roz`;
@@ -250,38 +252,38 @@ export function SubmissionsList({
               return (
                 <div
                   key={item.id}
-                  className="px-5 py-4 md:px-6 hover:bg-white/60 transition-colors"
+                  className="px-5 py-4 md:px-6 hover:bg-white/60 dark:hover:bg-white/[0.04] transition-colors"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     {/* Left: School Identity & Submitted Files */}
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <span className="text-base font-mono font-semibold text-slate-900 tracking-tight">
+                        <span className="text-base font-mono font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
                           {item.schoolCode}
                         </span>
-                        <span className="text-sm font-semibold text-slate-700">
+                        <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                           {item.schoolShortName}
                         </span>
-                        <span className="text-slate-300" aria-hidden="true">
+                        <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                           ·
                         </span>
                         {isReady ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1E8E3E]">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1E8E3E] dark:text-[#30D158]">
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                             Files Ready
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#C26D00]">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#C26D00] dark:text-[#FF9F0A]">
                             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                             Pending Admin Upload
                           </span>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                         {mode === 'admin' && (
                           <>
-                            <span className="text-slate-700 font-medium">{item.teacherName}</span>
+                            <span className="text-slate-700 dark:text-slate-200 font-medium">{item.teacherName}</span>
                             <span aria-hidden="true">·</span>
                           </>
                         )}
@@ -291,7 +293,7 @@ export function SubmissionsList({
                           type="button"
                           disabled={rozBusy}
                           onClick={() => handleDownload(item.id, 'roz', item.rozFileName)}
-                          className="inline-flex items-center gap-1 font-mono text-[#007AFF] hover:text-[#005EC4] cursor-pointer"
+                          className="inline-flex items-center gap-1 font-mono text-[#007AFF] dark:text-[#409CFF] hover:text-[#005EC4] dark:hover:text-[#70B5FF] cursor-pointer"
                         >
                           {rozBusy && <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />}
                           {item.rozFileName}
@@ -301,7 +303,7 @@ export function SubmissionsList({
                         <button
                           type="button"
                           onClick={() => onViewPaymentSlip(item)}
-                          className="inline-flex items-center gap-1 text-[#007AFF] hover:text-[#005EC4] cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[#007AFF] dark:text-[#409CFF] hover:text-[#005EC4] dark:hover:text-[#70B5FF] cursor-pointer"
                         >
                           <Eye className="w-3 h-3" aria-hidden="true" />
                           Payment Slip
@@ -309,8 +311,8 @@ export function SubmissionsList({
                       </div>
 
                       {item.adminNote && (
-                        <p className="text-xs text-slate-500 pt-0.5">
-                          Admin note: <span className="text-slate-800">{item.adminNote}</span>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+                          Admin note: <span className="text-slate-800 dark:text-slate-200">{item.adminNote}</span>
                         </p>
                       )}
                     </div>
@@ -361,7 +363,7 @@ export function SubmissionsList({
                           onClick={() => onOpenAdminUpload(item)}
                           className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
                             isReady
-                              ? 'text-slate-800 ios-btn-glass'
+                              ? 'text-slate-800 dark:text-slate-100 ios-btn-glass'
                               : 'text-white ios-btn-primary'
                           }`}
                         >
@@ -372,7 +374,7 @@ export function SubmissionsList({
 
                       {canDelete &&
                         (confirmDeleteId === item.id ? (
-                          <div className="inline-flex items-center gap-1.5 pl-2 border-l border-slate-900/10">
+                          <div className="inline-flex items-center gap-1.5 pl-2 border-l border-slate-900/10 dark:border-white/15">
                             <button
                               type="button"
                               disabled={deletingId === item.id}
@@ -385,7 +387,7 @@ export function SubmissionsList({
                               type="button"
                               disabled={deletingId === item.id}
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap"
+                              className="px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer whitespace-nowrap"
                             >
                               Cancel
                             </button>
@@ -400,7 +402,7 @@ export function SubmissionsList({
                                 ? 'Cancel pending submission'
                                 : 'Delete submission'
                             }
-                            className="w-9 h-9 rounded-full text-slate-400 hover:text-[#D70015] hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-9 h-9 rounded-full text-slate-400 dark:text-slate-500 hover:text-[#D70015] dark:hover:text-[#FF453A] hover:bg-red-500/10 dark:hover:bg-red-500/20 flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -413,9 +415,9 @@ export function SubmissionsList({
           </div>
         )}
 
-        <div className="border-t border-slate-900/[0.06] bg-slate-900/[0.02] px-5 py-3.5 md:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p className="text-xs text-slate-500">
-            Perlukan panduan cara guna fail <span className="font-mono text-slate-700">main.spl</span> &amp; <span className="font-mono text-slate-700">*.rox</span>?
+        <div className="border-t border-slate-900/[0.06] dark:border-white/[0.08] bg-slate-900/[0.02] dark:bg-white/[0.03] px-5 py-3.5 md:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Perlukan panduan cara guna fail <span className="font-mono text-slate-700 dark:text-slate-200">main.spl</span> &amp; <span className="font-mono text-slate-700 dark:text-slate-200">*.rox</span>?
           </p>
           <a
             href="https://drive.google.com/drive/folders/15LM_tDQOuOEG1G1FusC2NefIZVkFeAtp?usp=sharing"

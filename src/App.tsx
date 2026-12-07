@@ -21,8 +21,10 @@ import {
   FolderDown,
   Loader2,
   LogOut,
+  Moon,
   PlayCircle,
   ShieldCheck,
+  Sun,
   X,
 } from 'lucide-react';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
@@ -36,6 +38,8 @@ import { PaymentSlipModal } from './components/PaymentSlipModal';
 
 const VIDEO_GUIDE_URL =
   'https://drive.google.com/drive/folders/15LM_tDQOuOEG1G1FusC2NefIZVkFeAtp?usp=sharing';
+
+const THEME_STORAGE_KEY = 'subs2extender-theme';
 
 type ActiveTab = 'submit' | 'my-submissions' | 'admin-queue';
 
@@ -82,6 +86,14 @@ function sortByCreatedDesc(items: SubmissionRecord[]): SubmissionRecord[] {
 }
 
 function Subs2ExtenderWorkspace() {
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -109,6 +121,17 @@ function Subs2ExtenderWorkspace() {
   if (fatalError) {
     throw fatalError;
   }
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [darkMode]);
+
+  const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
@@ -240,8 +263,8 @@ function Subs2ExtenderWorkspace() {
   if (!authReady || (user && !roleChecked)) {
     return (
       <div className="min-h-screen ios-canvas flex items-center justify-center">
-        <div className="ios-glass-chrome px-5 py-3 rounded-full flex items-center gap-2.5 text-sm text-slate-700">
-          <Loader2 className="w-4 h-4 animate-spin text-[#007AFF]" aria-hidden="true" />
+        <div className="ios-glass-chrome px-5 py-3 rounded-full flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
+          <Loader2 className="w-4 h-4 animate-spin text-[#007AFF] dark:text-[#409CFF]" aria-hidden="true" />
           Loading Subs2extender…
         </div>
       </div>
@@ -254,47 +277,62 @@ function Subs2ExtenderWorkspace() {
       <div className="min-h-screen ios-canvas flex flex-col">
         <header className="sticky top-0 z-30 px-4 pt-3">
           <div className="max-w-5xl mx-auto h-14 px-5 ios-glass-chrome rounded-full flex items-center justify-between gap-8">
-            <span className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 font-[var(--font-display)]">
+            <span className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 font-[var(--font-display)]">
               Subs2extender
             </span>
-            <button
-              type="button"
-              disabled={signingIn}
-              onClick={handleGoogleSignIn}
-              className="px-4 py-2 text-xs font-medium text-white ios-btn-primary rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Sign In
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleDarkMode}
+                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={darkMode ? 'Light mode' : 'Dark mode'}
+                className="w-9 h-9 rounded-full ios-btn-glass text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shrink-0"
+              >
+                {darkMode ? (
+                  <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4 text-slate-700" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                disabled={signingIn}
+                onClick={handleGoogleSignIn}
+                className="px-4 py-2 text-xs font-medium text-white ios-btn-primary rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Sign In
+              </button>
+            </div>
           </div>
         </header>
 
         <main className="flex-1 flex items-center">
           <div className="max-w-5xl w-full mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.08]">
+              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
                 School Timetable Extension &amp; File Delivery
               </h1>
-              <p className="text-base text-slate-600 leading-relaxed max-w-xl">
-                Submit your school code, timetable <span className="font-mono text-slate-900">.roz</span> file, and payment slip. Once processed by the administrator, download your <span className="font-mono text-slate-900">main.spl</span> and <span className="font-mono text-slate-900">*.rox</span> files directly.
+              <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                Submit your school code, timetable <span className="font-mono text-slate-900 dark:text-slate-100">.roz</span> file, and payment slip. Once processed by the administrator, download your <span className="font-mono text-slate-900 dark:text-slate-100">main.spl</span> and <span className="font-mono text-slate-900 dark:text-slate-100">*.rox</span> files directly.
               </p>
 
-              <div className="ios-glass-surface rounded-[24px] divide-y divide-slate-900/[0.06]">
+              <div className="ios-glass-surface rounded-[24px] divide-y divide-slate-900/[0.06] dark:divide-white/[0.08]">
                 <div className="px-5 py-4 flex items-baseline gap-3.5">
-                  <span className="text-xs font-mono font-semibold text-[#007AFF]">01</span>
-                  <p className="text-sm text-slate-600">
-                    <span className="font-semibold text-slate-900">Teacher submits details</span> — Enter school code (<span className="font-mono text-slate-800">ABB6070</span>), short name (<span className="font-mono text-slate-800">SKAS</span>), upload <span className="font-mono text-slate-800">*.roz</span>, and attach payment slip.
+                  <span className="text-xs font-mono font-semibold text-[#007AFF] dark:text-[#409CFF]">01</span>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Teacher submits details</span> — Enter school code (<span className="font-mono text-slate-800 dark:text-slate-200">ABC1234</span>), short name (<span className="font-mono text-slate-800 dark:text-slate-200">SKAS</span>), upload <span className="font-mono text-slate-800 dark:text-slate-200">*.roz</span>, and attach payment slip.
                   </p>
                 </div>
                 <div className="px-5 py-4 flex items-baseline gap-3.5">
-                  <span className="text-xs font-mono font-semibold text-[#007AFF]">02</span>
-                  <p className="text-sm text-slate-600">
-                    <span className="font-semibold text-slate-900">Admin uploads 2 files</span> — Verifies slip and drops <span className="font-mono text-slate-800">main.spl</span> and <span className="font-mono text-slate-800">*.rox</span> inside the centered upload sheet.
+                  <span className="text-xs font-mono font-semibold text-[#007AFF] dark:text-[#409CFF]">02</span>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Admin uploads 2 files</span> — Verifies slip and drops <span className="font-mono text-slate-800 dark:text-slate-200">main.spl</span> and <span className="font-mono text-slate-800 dark:text-slate-200">*.rox</span> inside the centered upload sheet.
                   </p>
                 </div>
                 <div className="px-5 py-4 flex items-baseline gap-3.5">
-                  <span className="text-xs font-mono font-semibold text-[#007AFF]">03</span>
-                  <p className="text-sm text-slate-600">
-                    <span className="font-semibold text-slate-900">Instant teacher download</span> — Grab both <span className="font-mono text-slate-800">main.spl</span> and <span className="font-mono text-slate-800">*.rox</span> from My Submissions.
+                  <span className="text-xs font-mono font-semibold text-[#007AFF] dark:text-[#409CFF]">03</span>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Instant teacher download</span> — Grab both <span className="font-mono text-slate-800 dark:text-slate-200">main.spl</span> and <span className="font-mono text-slate-800 dark:text-slate-200">*.rox</span> from My Submissions.
                   </p>
                 </div>
               </div>
@@ -304,11 +342,11 @@ function Subs2ExtenderWorkspace() {
                   href={VIDEO_GUIDE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-800 ios-btn-glass rounded-full transition-all whitespace-nowrap min-h-[44px]"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 ios-btn-glass rounded-full transition-all whitespace-nowrap min-h-[44px]"
                 >
-                  <PlayCircle className="w-4 h-4 text-[#007AFF] shrink-0" aria-hidden="true" />
+                  <PlayCircle className="w-4 h-4 text-[#007AFF] dark:text-[#409CFF] shrink-0" aria-hidden="true" />
                   <span>Lihat Video</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -316,10 +354,10 @@ function Subs2ExtenderWorkspace() {
             <div className="lg:col-span-5">
               <div className="ios-glass-modal rounded-[30px] p-8 space-y-6">
                 <div className="space-y-1.5">
-                  <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                     Sign in to Subs2extender
                   </h2>
-                  <p className="text-sm text-slate-500 leading-relaxed">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                     Use your Google account to submit school files or access the admin upload queue.
                   </p>
                 </div>
@@ -327,7 +365,7 @@ function Subs2ExtenderWorkspace() {
                 {authError && (
                   <div
                     role="alert"
-                    className="text-xs text-[#D70015] bg-red-500/[0.08] border border-red-500/20 rounded-2xl px-4 py-3"
+                    className="text-xs text-[#D70015] dark:text-[#FF453A] bg-red-500/[0.08] dark:bg-red-500/[0.15] border border-red-500/20 dark:border-red-400/25 rounded-2xl px-4 py-3"
                   >
                     {authError}
                   </div>
@@ -343,7 +381,7 @@ function Subs2ExtenderWorkspace() {
                   {signingIn ? 'Signing in…' : 'Continue with Google'}
                 </button>
 
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   Teacher records are private to your account. Only authorized administrators can inspect incoming requests and upload output files.
                 </p>
               </div>
@@ -401,10 +439,23 @@ function Subs2ExtenderWorkspace() {
       {/* Desktop Floating iPadOS 27 Liquid Glass Sidebar */}
       <aside className="hidden lg:flex lg:flex-col w-[268px] shrink-0 p-4 sticky top-0 h-screen">
         <div className="flex-1 ios-glass-chrome rounded-[28px] flex flex-col overflow-hidden">
-          <div className="h-16 px-6 flex items-center border-b border-slate-900/[0.06]">
-            <span className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap font-[var(--font-display)]">
+          <div className="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-900/[0.06] dark:border-white/[0.08]">
+            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap font-[var(--font-display)]">
               Subs2extender
             </span>
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="w-9 h-9 rounded-full ios-btn-glass text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shrink-0"
+            >
+              {darkMode ? (
+                <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4 text-slate-700" aria-hidden="true" />
+              )}
+            </button>
           </div>
 
           <nav className="flex-1 p-3 space-y-1">
@@ -418,15 +469,15 @@ function Subs2ExtenderWorkspace() {
                   onClick={() => setActiveTab(item.id)}
                   className={`relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium rounded-2xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                     active
-                      ? 'text-[#007AFF]'
-                      : 'text-slate-600 hover:text-slate-950 hover:bg-slate-900/[0.03]'
+                      ? 'text-[#007AFF] dark:text-[#409CFF]'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.05]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="desktop-nav-active"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 bg-[#007AFF]/[0.1] rounded-2xl"
+                      className="absolute inset-0 bg-[#007AFF]/[0.1] dark:bg-[#0A84FF]/[0.18] rounded-2xl"
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-3 min-w-0">
@@ -442,32 +493,32 @@ function Subs2ExtenderWorkspace() {
               );
             })}
 
-            <div className="pt-3 mt-3 border-t border-slate-900/[0.06]">
+            <div className="pt-3 mt-3 border-t border-slate-900/[0.06] dark:border-white/[0.08]">
               <a
                 href={VIDEO_GUIDE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-900/[0.04] rounded-2xl transition-colors whitespace-nowrap min-h-[44px]"
+                className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05] rounded-2xl transition-colors whitespace-nowrap min-h-[44px]"
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <PlayCircle className="w-[18px] h-[18px] text-[#007AFF] shrink-0" aria-hidden="true" />
+                  <PlayCircle className="w-[18px] h-[18px] text-[#007AFF] dark:text-[#409CFF] shrink-0" aria-hidden="true" />
                   <span className="truncate">Lihat Video</span>
                 </span>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </nav>
 
-          <div className="p-4 border-t border-slate-900/[0.06] space-y-3">
+          <div className="p-4 border-t border-slate-900/[0.06] dark:border-white/[0.08] space-y-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-slate-900/[0.08] text-slate-800 font-semibold text-sm flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12] text-slate-800 dark:text-slate-100 font-semibold text-sm flex items-center justify-center shrink-0">
                 {userInitial}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-900 truncate">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                   {user.displayName || 'Signed-in User'}
                 </p>
-                <p className="text-xs text-slate-500 truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {isAdmin ? 'Admin' : 'Teacher'} · {user.email}
                 </p>
               </div>
@@ -475,7 +526,7 @@ function Subs2ExtenderWorkspace() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
+              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               Sign Out
@@ -490,18 +541,31 @@ function Subs2ExtenderWorkspace() {
         <header className="sticky top-0 z-30 px-4 pt-3 lg:px-8 lg:pt-4">
           <div className="max-w-5xl mx-auto h-14 px-4 sm:px-5 ios-glass-chrome rounded-full flex items-center justify-between gap-6">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 lg:hidden font-[var(--font-display)]">
+              <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 lg:hidden font-[var(--font-display)]">
                 Subs2extender
               </span>
-              <span className="text-slate-300 lg:hidden" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-600 lg:hidden" aria-hidden="true">
                 /
               </span>
-              <p className="text-xs sm:text-sm font-medium text-slate-600 truncate">
+              <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
                 {breadcrumbTitle}
               </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleDarkMode}
+                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={darkMode ? 'Light mode' : 'Dark mode'}
+                className="w-8 h-8 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-700 dark:text-slate-200 flex items-center justify-center lg:hidden cursor-pointer shrink-0"
+              >
+                {darkMode ? (
+                  <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
               {activeTab !== 'submit' ? (
                 <button
                   type="button"
@@ -514,7 +578,7 @@ function Subs2ExtenderWorkspace() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('my-submissions')}
-                  className="px-4 py-1.5 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[34px]"
+                  className="px-4 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[34px]"
                 >
                   Downloads ({mySubmissions.length})
                 </button>
@@ -524,7 +588,7 @@ function Subs2ExtenderWorkspace() {
                 onClick={handleSignOut}
                 aria-label="Sign out"
                 title="Sign out"
-                className="w-8 h-8 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] text-slate-600 flex items-center justify-center lg:hidden cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-600 dark:text-slate-300 flex items-center justify-center lg:hidden cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -544,14 +608,14 @@ function Subs2ExtenderWorkspace() {
                   exit={{ opacity: 0, y: -6, scale: 0.98 }}
                   transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                   role="status"
-                  className="ios-glass-chrome rounded-2xl px-4 py-3 text-sm text-[#1E8E3E] flex items-center justify-between gap-4"
+                  className="ios-glass-chrome rounded-2xl px-4 py-3 text-sm text-[#1E8E3E] dark:text-[#30D158] flex items-center justify-between gap-4"
                 >
                   <span className="font-medium">{toastMessage}</span>
                   <button
                     type="button"
                     onClick={() => setToastMessage(null)}
                     aria-label="Dismiss message"
-                    className="w-7 h-7 rounded-full hover:bg-slate-900/[0.06] flex items-center justify-center text-slate-500 cursor-pointer shrink-0"
+                    className="w-7 h-7 rounded-full hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -571,22 +635,22 @@ function Subs2ExtenderWorkspace() {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                     <div>
-                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                         Submit School Extension Request
                       </h1>
-                      <p className="mt-1.5 text-sm text-slate-600">
-                        Enter your school code, short name, timetable <span className="font-mono text-slate-900">.roz</span> file, and payment slip image.
+                      <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                        Enter your school code, short name, timetable <span className="font-mono text-slate-900 dark:text-slate-100">.roz</span> file, and payment slip image.
                       </p>
                     </div>
                     <a
                       href={VIDEO_GUIDE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all whitespace-nowrap shrink-0 self-start sm:self-auto min-h-[40px]"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 ios-btn-glass rounded-full transition-all whitespace-nowrap shrink-0 self-start sm:self-auto min-h-[40px]"
                     >
-                      <PlayCircle className="w-4 h-4 text-[#007AFF] shrink-0" aria-hidden="true" />
+                      <PlayCircle className="w-4 h-4 text-[#007AFF] dark:text-[#409CFF] shrink-0" aria-hidden="true" />
                       <span>Lihat Video</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
                     </a>
                   </div>
                   <TeacherSubmitForm
@@ -610,22 +674,22 @@ function Subs2ExtenderWorkspace() {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                     <div>
-                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                         My Submissions &amp; Downloads
                       </h1>
-                      <p className="mt-1.5 text-sm text-slate-600">
-                        Download your processed <span className="font-mono text-slate-900">main.spl</span> and <span className="font-mono text-slate-900">*.rox</span> files as soon as Admin completes your request.
+                      <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                        Download your processed <span className="font-mono text-slate-900 dark:text-slate-100">main.spl</span> and <span className="font-mono text-slate-900 dark:text-slate-100">*.rox</span> files as soon as Admin completes your request.
                       </p>
                     </div>
                     <a
                       href={VIDEO_GUIDE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all whitespace-nowrap shrink-0 self-start sm:self-auto min-h-[40px]"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 ios-btn-glass rounded-full transition-all whitespace-nowrap shrink-0 self-start sm:self-auto min-h-[40px]"
                     >
-                      <PlayCircle className="w-4 h-4 text-[#007AFF] shrink-0" aria-hidden="true" />
+                      <PlayCircle className="w-4 h-4 text-[#007AFF] dark:text-[#409CFF] shrink-0" aria-hidden="true" />
                       <span>Lihat Video</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
                     </a>
                   </div>
                   <SubmissionsList
@@ -648,11 +712,11 @@ function Subs2ExtenderWorkspace() {
                   className="space-y-6"
                 >
                   <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                       Admin Fulfillment Queue
                     </h1>
-                    <p className="mt-1.5 text-sm text-slate-600">
-                      Inspect school <span className="font-mono text-slate-900">.roz</span> files and payment slips, then open the centered upload sheet to publish <span className="font-mono text-slate-900">main.spl</span> and <span className="font-mono text-slate-900">*.rox</span>.
+                    <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                      Inspect school <span className="font-mono text-slate-900 dark:text-slate-100">.roz</span> files and payment slips, then open the centered upload sheet to publish <span className="font-mono text-slate-900 dark:text-slate-100">main.spl</span> and <span className="font-mono text-slate-900 dark:text-slate-100">*.rox</span>.
                     </p>
                   </div>
                   <SubmissionsList
@@ -684,14 +748,14 @@ function Subs2ExtenderWorkspace() {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={`relative h-full rounded-full flex items-center justify-center gap-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap px-3 ${
-                  active ? 'text-[#007AFF]' : 'text-slate-600'
+                  active ? 'text-[#007AFF] dark:text-[#409CFF]' : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="mobile-tab-active"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 bg-[#007AFF]/[0.12] rounded-full"
+                    className="absolute inset-0 bg-[#007AFF]/[0.12] dark:bg-[#0A84FF]/[0.2] rounded-full"
                   />
                 )}
                 <Icon className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />

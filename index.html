@@ -22,7 +22,14 @@
       rel="stylesheet"
     />
   </head>
-  <body class="ios-canvas text-slate-900 antialiased selection:bg-[#007AFF] selection:text-white">
+  <body class="ios-canvas text-slate-900 dark:text-slate-100 antialiased selection:bg-[#007AFF] selection:text-white">
+    <script>
+      try {
+        if (localStorage.getItem('subs2extender-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

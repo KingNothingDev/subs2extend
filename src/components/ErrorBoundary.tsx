@@ -39,14 +39,14 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen ios-canvas flex items-center justify-center p-6">
           <div className="w-full max-w-md ios-glass-modal rounded-[28px] p-7">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-red-500/10 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-[#D70015]" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-2xl bg-red-500/12 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-[#D70015] dark:text-[#FF453A]" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-base font-semibold text-slate-900">
+                <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Something went wrong
                 </h1>
-                <p className="mt-1.5 text-sm text-slate-600 break-words leading-relaxed">
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 break-words leading-relaxed">
                   {this.state.errorMessage}
                 </p>
                 <button

@@ -107,7 +107,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
       normalizedCode.length > VALIDATION.SCHOOL_CODE_MAX ||
       !VALIDATION.SCHOOL_CODE_REGEX.test(normalizedCode)
     ) {
-      setError('Enter a valid school code using letters and numbers (example: ABB6070).');
+      setError('Enter a valid school code using letters and numbers (example: ABC1234).');
       return;
     }
     if (
@@ -162,10 +162,10 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
       {/* Group 01: School Identification */}
       <section className="ios-glass-surface rounded-[24px] p-6 md:p-7">
         <div className="mb-5">
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             01. School Identification
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Enter your official school code and short abbreviation.
           </p>
         </div>
@@ -174,7 +174,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
           <div>
             <label
               htmlFor="school-code"
-              className="block text-xs font-medium text-slate-600 mb-2"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2"
             >
               School Code
             </label>
@@ -187,17 +187,17 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
               placeholder="ABC1234"
               disabled={submitting}
               autoComplete="off"
-              className="w-full h-12 px-4 text-sm font-mono uppercase text-slate-900 bg-white/85 border border-slate-900/10 rounded-2xl placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 focus:border-[#007AFF] disabled:opacity-60 transition-all"
+              className="w-full h-12 px-4 text-sm font-mono uppercase text-slate-900 dark:text-slate-100 bg-white/85 dark:bg-white/[0.06] border border-slate-900/10 dark:border-white/12 rounded-2xl placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 dark:focus:ring-[#0A84FF]/25 focus:border-[#007AFF] dark:focus:border-[#409CFF] disabled:opacity-60 transition-all"
             />
-            <p className="mt-2 text-xs text-slate-500">
-              Example: <span className="font-mono text-slate-700">ABC1234</span>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Example: <span className="font-mono text-slate-700 dark:text-slate-200">ABC1234</span>
             </p>
           </div>
 
           <div>
             <label
               htmlFor="school-short-name"
-              className="block text-xs font-medium text-slate-600 mb-2"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2"
             >
               School Name (Short)
             </label>
@@ -210,10 +210,10 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
               placeholder="SKAS"
               disabled={submitting}
               autoComplete="off"
-              className="w-full h-12 px-4 text-sm text-slate-900 bg-white/85 border border-slate-900/10 rounded-2xl placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 focus:border-[#007AFF] disabled:opacity-60 transition-all"
+              className="w-full h-12 px-4 text-sm text-slate-900 dark:text-slate-100 bg-white/85 dark:bg-white/[0.06] border border-slate-900/10 dark:border-white/12 rounded-2xl placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 dark:focus:ring-[#0A84FF]/25 focus:border-[#007AFF] dark:focus:border-[#409CFF] disabled:opacity-60 transition-all"
             />
-            <p className="mt-2 text-xs text-slate-500">
-              Example: <span className="font-mono text-slate-700">SKAS</span>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Example: <span className="font-mono text-slate-700 dark:text-slate-200">SKAS</span>
             </p>
           </div>
         </div>
@@ -224,11 +224,11 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
         {/* Group 02: Timetable Source File */}
         <section className="ios-glass-surface rounded-[24px] p-6 md:p-7 flex flex-col">
           <div className="mb-5">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               02. Timetable File (<span className="font-mono font-medium">*.roz</span>)
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Upload your school <span className="font-mono text-slate-700">.roz</span> file (up to 10 MB).
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Upload your school <span className="font-mono text-slate-700 dark:text-slate-200">.roz</span> file (up to 10 MB).
             </p>
           </div>
 
@@ -258,31 +258,31 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                 }}
                 className={`flex flex-col items-center justify-center text-center px-6 py-9 rounded-[20px] border border-dashed cursor-pointer transition-all ${
                   draggingRoz
-                    ? 'border-[#007AFF] bg-[#007AFF]/[0.06] scale-[1.01]'
-                    : 'border-slate-900/15 bg-white/55 hover:bg-white/90 hover:border-[#007AFF]/50'
+                    ? 'border-[#007AFF] bg-[#007AFF]/[0.08] dark:bg-[#0A84FF]/[0.14] scale-[1.01]'
+                    : 'border-slate-900/15 dark:border-white/15 bg-white/55 dark:bg-white/[0.04] hover:bg-white/90 dark:hover:bg-white/[0.08] hover:border-[#007AFF]/50 dark:hover:border-[#409CFF]/60'
                 }`}
               >
-                <div className="w-11 h-11 rounded-2xl bg-[#007AFF]/10 flex items-center justify-center mb-3">
-                  <Upload className="w-5 h-5 text-[#007AFF]" aria-hidden="true" />
+                <div className="w-11 h-11 rounded-2xl bg-[#007AFF]/10 dark:bg-[#0A84FF]/20 flex items-center justify-center mb-3">
+                  <Upload className="w-5 h-5 text-[#007AFF] dark:text-[#409CFF]" aria-hidden="true" />
                 </div>
-                <span className="text-sm font-medium text-slate-900">
+                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
                   Select <span className="font-mono">.roz</span> file or drop here
                 </span>
-                <span className="mt-1 text-xs text-slate-500">
+                <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Accepted format: <span className="font-mono">*.roz</span> · Max 10 MB
                 </span>
               </label>
             ) : (
-              <div className="flex items-center justify-between gap-4 p-4 bg-white/85 border border-emerald-600/25 rounded-[20px]">
+              <div className="flex items-center justify-between gap-4 p-4 bg-white/85 dark:bg-white/[0.06] border border-emerald-600/25 dark:border-emerald-400/30 rounded-[20px]">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-500/12 flex items-center justify-center shrink-0">
-                    <FileCode2 className="w-5 h-5 text-[#1E8E3E]" aria-hidden="true" />
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-500/12 dark:bg-emerald-500/20 flex items-center justify-center shrink-0">
+                    <FileCode2 className="w-5 h-5 text-[#1E8E3E] dark:text-[#30D158]" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-mono font-medium text-slate-900 truncate">
+                    <p className="text-sm font-mono font-medium text-slate-900 dark:text-slate-100 truncate">
                       {rozFile.name}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       {formatFileSize(rozFile.size)} · Ready to submit
                     </p>
                   </div>
@@ -295,7 +295,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                     if (rozInputRef.current) rozInputRef.current.value = '';
                   }}
                   aria-label="Remove .roz file"
-                  className="w-9 h-9 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -308,19 +308,19 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
         <section className="ios-glass-surface rounded-[24px] p-6 md:p-7 flex flex-col">
           <div className="mb-5 flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 03. Payment Slip (Image)
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Attach a screenshot or photo of your transfer receipt.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setQrModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
             >
-              <QrCode className="w-3.5 h-3.5 text-[#007AFF]" aria-hidden="true" />
+              <QrCode className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#409CFF]" aria-hidden="true" />
               QR Code
             </button>
           </div>
@@ -351,36 +351,36 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                 }}
                 className={`flex flex-col items-center justify-center text-center px-6 py-9 rounded-[20px] border border-dashed cursor-pointer transition-all ${
                   draggingSlip
-                    ? 'border-[#007AFF] bg-[#007AFF]/[0.06] scale-[1.01]'
-                    : 'border-slate-900/15 bg-white/55 hover:bg-white/90 hover:border-[#007AFF]/50'
+                    ? 'border-[#007AFF] bg-[#007AFF]/[0.08] dark:bg-[#0A84FF]/[0.14] scale-[1.01]'
+                    : 'border-slate-900/15 dark:border-white/15 bg-white/55 dark:bg-white/[0.04] hover:bg-white/90 dark:hover:bg-white/[0.08] hover:border-[#007AFF]/50 dark:hover:border-[#409CFF]/60'
                 }`}
               >
-                <div className="w-11 h-11 rounded-2xl bg-[#007AFF]/10 flex items-center justify-center mb-3">
-                  <ImageIcon className="w-5 h-5 text-[#007AFF]" aria-hidden="true" />
+                <div className="w-11 h-11 rounded-2xl bg-[#007AFF]/10 dark:bg-[#0A84FF]/20 flex items-center justify-center mb-3">
+                  <ImageIcon className="w-5 h-5 text-[#007AFF] dark:text-[#409CFF]" aria-hidden="true" />
                 </div>
-                <span className="text-sm font-medium text-slate-900">
+                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
                   Upload payment slip image or drop here
                 </span>
-                <span className="mt-1 text-xs text-slate-500">
+                <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   PNG, JPG, or WEBP · Auto-optimized
                 </span>
               </label>
             ) : (
-              <div className="flex items-center justify-between gap-4 p-4 bg-white/85 border border-emerald-600/25 rounded-[20px]">
+              <div className="flex items-center justify-between gap-4 p-4 bg-white/85 dark:bg-white/[0.06] border border-emerald-600/25 dark:border-emerald-400/30 rounded-[20px]">
                 <div className="flex items-center gap-3.5 min-w-0">
                   {slipPreviewUrl && (
                     <img
                       src={slipPreviewUrl}
                       alt="Selected payment slip preview"
                       referrerPolicy="no-referrer"
-                      className="w-14 h-14 object-cover rounded-xl border border-slate-900/10 bg-white shrink-0"
+                      className="w-14 h-14 object-cover rounded-xl border border-slate-900/10 dark:border-white/15 bg-white shrink-0"
                     />
                   )}
                   <div className="min-w-0">
-                    <p className="text-sm font-mono font-medium text-slate-900 truncate">
+                    <p className="text-sm font-mono font-medium text-slate-900 dark:text-slate-100 truncate">
                       {paymentSlipFile.name}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       {formatFileSize(paymentSlipFile.size)} · Receipt attached
                     </p>
                   </div>
@@ -393,7 +393,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                     if (slipInputRef.current) slipInputRef.current.value = '';
                   }}
                   aria-label="Remove payment slip image"
-                  className="w-9 h-9 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -408,7 +408,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 text-sm text-[#D70015] bg-red-500/[0.08] border border-red-500/20 rounded-2xl px-4 py-3"
+            className="flex items-start gap-2.5 text-sm text-[#D70015] dark:text-[#FF453A] bg-red-500/[0.08] dark:bg-red-500/[0.15] border border-red-500/20 dark:border-red-400/25 rounded-2xl px-4 py-3"
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
@@ -418,7 +418,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
         {successMessage && (
           <div
             role="status"
-            className="flex items-start gap-2.5 text-sm text-[#1E8E3E] bg-emerald-500/[0.09] border border-emerald-600/20 rounded-2xl px-4 py-3"
+            className="flex items-start gap-2.5 text-sm text-[#1E8E3E] dark:text-[#30D158] bg-emerald-500/[0.09] dark:bg-emerald-500/[0.15] border border-emerald-600/20 dark:border-emerald-400/25 rounded-2xl px-4 py-3"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{successMessage}</span>
@@ -427,13 +427,13 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
 
         {progress && (
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-600">
+            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
               <span>{progress.label}</span>
               <span className="font-mono tabular-nums">{progress.percent}%</span>
             </div>
-            <div className="h-2 w-full bg-slate-900/[0.08] rounded-full overflow-hidden">
+            <div className="h-2 w-full bg-slate-900/[0.08] dark:bg-white/[0.1] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#007AFF] rounded-full transition-all duration-150"
+                className="h-full bg-[#007AFF] dark:bg-[#0A84FF] rounded-full transition-all duration-150"
                 style={{ width: `${progress.percent}%` }}
               />
             </div>
@@ -441,9 +441,9 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
         )}
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Once processed by Admin, both <span className="font-mono text-slate-800">main.spl</span> and{' '}
-            <span className="font-mono text-slate-800">*.rox</span> will unlock in My Submissions.
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Once processed by Admin, both <span className="font-mono text-slate-800 dark:text-slate-200">main.spl</span> and{' '}
+            <span className="font-mono text-slate-800 dark:text-slate-200">*.rox</span> will unlock in My Submissions.
           </p>
           <button
             type="submit"
@@ -467,7 +467,7 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
-                className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-md"
+                className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="payment-qr-modal-title"
@@ -483,15 +483,15 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                   className="w-full max-w-md ios-glass-modal rounded-[28px] overflow-hidden flex flex-col max-h-[92vh]"
                 >
-                  <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-900/[0.06]">
+                  <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-900/[0.06] dark:border-white/[0.08]">
                     <div className="min-w-0">
                       <h2
                         id="payment-qr-modal-title"
-                        className="text-base font-semibold text-slate-900"
+                        className="text-base font-semibold text-slate-900 dark:text-slate-100"
                       >
                         Payment QR Code
                       </h2>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                         Scan DuitNow QR to pay, then upload your slip
                       </p>
                     </div>
@@ -499,28 +499,28 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                       type="button"
                       onClick={() => setQrModalOpen(false)}
                       aria-label="Close QR code window"
-                      className="w-9 h-9 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-9 h-9 rounded-full bg-slate-900/[0.06] hover:bg-slate-900/[0.12] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div className="p-5 overflow-auto bg-slate-900/[0.025] flex items-center justify-center">
+                  <div className="p-5 overflow-auto bg-slate-900/[0.025] dark:bg-black/25 flex items-center justify-center">
                     <img
                       src="/assets/aistudio/IMG_2105_49c91e9f.JPG"
                       alt="AEON Bank DuitNow Payment QR Code for xKINGx"
                       referrerPolicy="no-referrer"
-                      className="w-full max-h-[65vh] object-contain rounded-2xl border border-white/90 shadow-lg bg-white"
+                      className="w-full max-h-[65vh] object-contain rounded-2xl border border-white/90 dark:border-white/15 shadow-lg bg-white"
                     />
                   </div>
 
-                  <div className="px-6 py-4 bg-slate-900/[0.02] border-t border-slate-900/[0.06] flex items-center justify-between gap-3">
+                  <div className="px-6 py-4 bg-slate-900/[0.02] dark:bg-white/[0.03] border-t border-slate-900/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
                     <a
                       href="/assets/aistudio/IMG_2105_49c91e9f.JPG"
                       download="Subs2extender_DuitNow_QR.jpg"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#007AFF]" aria-hidden="true" />
+                      <Download className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#409CFF]" aria-hidden="true" />
                       Save QR Image
                     </a>
                     <button
