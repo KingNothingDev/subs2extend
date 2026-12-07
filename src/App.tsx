@@ -16,10 +16,12 @@ import {
 } from 'firebase/firestore';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ExternalLink,
   FileUp,
   FolderDown,
   Loader2,
   LogOut,
+  PlayCircle,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -31,6 +33,9 @@ import { TeacherSubmitForm } from './components/TeacherSubmitForm';
 import { SubmissionsList } from './components/SubmissionsList';
 import { AdminUploadModal } from './components/AdminUploadModal';
 import { PaymentSlipModal } from './components/PaymentSlipModal';
+
+const VIDEO_GUIDE_URL =
+  'https://drive.google.com/drive/folders/15LM_tDQOuOEG1G1FusC2NefIZVkFeAtp?usp=sharing';
 
 type ActiveTab = 'submit' | 'my-submissions' | 'admin-queue';
 
@@ -293,6 +298,19 @@ function Subs2ExtenderWorkspace() {
                   </p>
                 </div>
               </div>
+
+              <div>
+                <a
+                  href={VIDEO_GUIDE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-800 ios-btn-glass rounded-full transition-all whitespace-nowrap min-h-[44px]"
+                >
+                  <PlayCircle className="w-4 h-4 text-[#007AFF] shrink-0" aria-hidden="true" />
+                  <span>Lihat Video</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <div className="lg:col-span-5">
@@ -423,6 +441,21 @@ function Subs2ExtenderWorkspace() {
                 </button>
               );
             })}
+
+            <div className="pt-3 mt-3 border-t border-slate-900/[0.06]">
+              <a
+                href={VIDEO_GUIDE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-900/[0.04] rounded-2xl transition-colors whitespace-nowrap min-h-[44px]"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <PlayCircle className="w-[18px] h-[18px] text-[#007AFF] shrink-0" aria-hidden="true" />
+                  <span className="truncate">Lihat Video</span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
           </nav>
 
           <div className="p-4 border-t border-slate-900/[0.06] space-y-3">
@@ -536,13 +569,25 @@ function Subs2ExtenderWorkspace() {
                   transition={{ duration: 0.18 }}
                   className="space-y-6"
                 >
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-                      Submit School Extension Request
-                    </h1>
-                    <p className="mt-1.5 text-sm text-slate-600">
-                      Enter your school code, short name, timetable <span className="font-mono text-slate-900">.roz</span> file, and payment slip image.
-                    </p>
+                  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                    <div>
+                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                        Submit School Extension Request
+                      </h1>
+                      <p className="mt-1.5 text-sm text-slate-600">
+                        Enter your school code, short name, timetable <span className="font-mono text-slate-900">.roz</span> file, and payment slip image.
+                      </p>
+                    </div>
+                    <a
+                      href={VIDEO_GUIDE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all whitespace-nowrap shrink-0 self-start sm:self-auto min-h-[40px]"
+                    >
+                      <PlayCircle className="w-4 h-4 text-[#007AFF] shrink-0" aria-hidden="true" />
+                      <span>Lihat Video</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                    </a>
                   </div>
                   <TeacherSubmitForm
                     onSubmitted={() => {
@@ -563,13 +608,25 @@ function Subs2ExtenderWorkspace() {
                   transition={{ duration: 0.18 }}
                   className="space-y-6"
                 >
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-                      My Submissions &amp; Downloads
-                    </h1>
-                    <p className="mt-1.5 text-sm text-slate-600">
-                      Download your processed <span className="font-mono text-slate-900">main.spl</span> and <span className="font-mono text-slate-900">*.rox</span> files as soon as Admin completes your request.
-                    </p>
+                  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                    <div>
+                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                        My Submissions &amp; Downloads
+                      </h1>
+                      <p className="mt-1.5 text-sm text-slate-600">
+                        Download your processed <span className="font-mono text-slate-900">main.spl</span> and <span className="font-mono text-slate-900">*.rox</span> files as soon as Admin completes your request.
+                      </p>
+                    </div>
+                    <a
+                      href={VIDEO_GUIDE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 ios-btn-glass rounded-full transition-all whitespace-nowrap shrink-0 self-start sm:self-auto min-h-[40px]"
+                    >
+                      <PlayCircle className="w-4 h-4 text-[#007AFF] shrink-0" aria-hidden="true" />
+                      <span>Lihat Video</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                    </a>
                   </div>
                   <SubmissionsList
                     mode="teacher"

@@ -4,8 +4,10 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   Eye,
   Loader2,
+  PlayCircle,
   Search,
   Trash2,
   Upload,
@@ -410,6 +412,22 @@ export function SubmissionsList({
             })}
           </div>
         )}
+
+        <div className="border-t border-slate-900/[0.06] bg-slate-900/[0.02] px-5 py-3.5 md:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-xs text-slate-500">
+            Perlukan panduan cara guna fail <span className="font-mono text-slate-700">main.spl</span> &amp; <span className="font-mono text-slate-700">*.rox</span>?
+          </p>
+          <a
+            href="https://drive.google.com/drive/folders/15LM_tDQOuOEG1G1FusC2NefIZVkFeAtp?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-white ios-btn-primary rounded-full transition-all whitespace-nowrap shrink-0 min-h-[38px]"
+          >
+            <PlayCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Lihat Video</span>
+            <ExternalLink className="w-3.5 h-3.5 opacity-80 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </div>
   );
