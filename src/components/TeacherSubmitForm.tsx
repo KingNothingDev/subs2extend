@@ -364,6 +364,10 @@ export function TeacherSubmitForm({ onSubmitted }: TeacherSubmitFormProps) {
                 <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   PNG, JPG, or WEBP · Auto-optimized
                 </span>
+                <div className="mt-3.5 pt-3 border-t border-slate-900/[0.08] dark:border-white/[0.1] w-full max-w-[220px] space-y-0.5 text-xs font-medium text-slate-700 dark:text-slate-200 tabular-nums">
+                  <p>Pay in 2026 - RM25</p>
+                  <p>Pay in 2027 - RM30</p>
+                </div>
               </label>
             ) : (
               <div className="flex items-center justify-between gap-4 p-4 bg-white/85 dark:bg-white/[0.06] border border-emerald-600/25 dark:border-emerald-400/30 rounded-[20px]">
