@@ -458,7 +458,7 @@ function Subs2ExtenderWorkspace() {
             </button>
           </div>
 
-          <nav className="flex-1 p-3 space-y-1">
+          <nav className="flex-1 min-h-0 p-3 flex flex-col gap-1 overflow-hidden">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -467,7 +467,7 @@ function Subs2ExtenderWorkspace() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium rounded-2xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
+                  className={`relative w-full shrink-0 flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium rounded-2xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                     active
                       ? 'text-[#007AFF] dark:text-[#409CFF]'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.05]'
@@ -493,12 +493,12 @@ function Subs2ExtenderWorkspace() {
               );
             })}
 
-            <div className="pt-3 mt-3 border-t border-slate-900/[0.06] dark:border-white/[0.08]">
+            <div className="pt-3 mt-2 border-t border-slate-900/[0.06] dark:border-white/[0.08] flex-1 min-h-0 flex flex-col gap-2.5">
               <a
                 href={VIDEO_GUIDE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05] rounded-2xl transition-colors whitespace-nowrap min-h-[44px]"
+                className="w-full shrink-0 flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05] rounded-2xl transition-colors whitespace-nowrap min-h-[44px]"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <PlayCircle className="w-[18px] h-[18px] text-[#007AFF] dark:text-[#409CFF] shrink-0" aria-hidden="true" />
@@ -506,6 +506,15 @@ function Subs2ExtenderWorkspace() {
                 </span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
               </a>
+
+              <div className="flex-1 min-h-0 px-1 flex items-center justify-center">
+                <img
+                  src="/assets/aistudio/ASC_SUBS_92a4342b.png"
+                  alt="aSc Substitutions extended to 2027 preview"
+                  referrerPolicy="no-referrer"
+                  className="max-h-full max-w-full w-auto h-auto rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.12] bg-white shadow-xs object-contain"
+                />
+              </div>
             </div>
           </nav>
 
