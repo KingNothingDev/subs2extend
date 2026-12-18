@@ -172,7 +172,7 @@ function Subs2ExtenderWorkspace() {
     const q = query(
       collection(db, path),
       where('teacherUid', '==', uid),
-      limit(50),
+      limit(200),
     );
     const unsubscribe = onSnapshot(
       q,
@@ -203,7 +203,7 @@ function Subs2ExtenderWorkspace() {
     const q = query(
       collection(db, path),
       orderBy('createdAt', 'desc'),
-      limit(50),
+      limit(200),
     );
     const unsubscribe = onSnapshot(
       q,

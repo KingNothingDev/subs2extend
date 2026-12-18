@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Download,
   ExternalLink,
@@ -26,6 +28,8 @@ interface SubmissionsListProps {
 }
 
 type StatusFilter = 'all' | 'pending' | 'completed';
+
+const ROWS_PER_PAGE = 20;
 
 function formatTimestamp(ts: SubmissionRecord['createdAt']): string {
   if (!ts) return 'Just now';
@@ -53,6 +57,7 @@ export function SubmissionsList({
 }: SubmissionsListProps) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -72,6 +77,27 @@ export function SubmissionsList({
       );
     });
   }, [submissions, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, searchQuery, mode]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const paginated = useMemo(() => {
+    const start = (safePage - 1) * ROWS_PER_PAGE;
+    return filtered.slice(start, start + ROWS_PER_PAGE);
+  }, [filtered, safePage]);
+
+  const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * ROWS_PER_PAGE + 1;
+  const rangeEnd = Math.min(safePage * ROWS_PER_PAGE, filtered.length);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -242,7 +268,7 @@ export function SubmissionsList({
           </div>
         ) : (
           <div className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.08]">
-            {filtered.map((item) => {
+            {paginated.map((item) => {
               const isReady = item.status === 'completed';
               const rozBusy = downloadingKey === `${item.id}:roz`;
               const splBusy = downloadingKey === `${item.id}:main_spl`;
@@ -412,6 +438,38 @@ export function SubmissionsList({
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {!loading && filtered.length > 0 && (
+          <div className="border-t border-slate-900/[0.06] dark:border-white/[0.08] px-5 py-3 md:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              Showing <span className="font-medium text-slate-800 dark:text-slate-200">{rangeStart}–{rangeEnd}</span> of{' '}
+              <span className="font-medium text-slate-800 dark:text-slate-200">{filtered.length}</span> · 20 rows per page
+            </p>
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 ios-btn-glass rounded-full disabled:opacity-40 transition-all cursor-pointer disabled:cursor-not-allowed whitespace-nowrap min-h-[34px]"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                Prev
+              </button>
+              <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 px-1.5 whitespace-nowrap">
+                Page {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 ios-btn-glass rounded-full disabled:opacity-40 transition-all cursor-pointer disabled:cursor-not-allowed whitespace-nowrap min-h-[34px]"
+              >
+                Next
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         )}
 
