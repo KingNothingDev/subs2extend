@@ -26,7 +26,12 @@ export function PaymentSlipModal({ submission, onClose }: PaymentSlipModalProps)
     setImageUrl(null);
     setBlobRef(null);
 
-    fetchSubmissionFileBlob(submission.id, 'payment_slip', submission.paymentSlipMime)
+    fetchSubmissionFileBlob(
+      submission.id,
+      'payment_slip',
+      submission.paymentSlipMime,
+      submission.paymentSlipChunkCount,
+    )
       .then((blob) => {
         if (!active) return;
         createdUrl = URL.createObjectURL(blob);

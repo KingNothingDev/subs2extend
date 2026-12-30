@@ -1,13 +1,9 @@
 import {
   collection,
-  deleteDoc,
   doc,
   getDoc,
   getDocs,
   query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
   where,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
@@ -23,6 +19,13 @@ import {
   preparePaymentSlipImage,
   sanitizeFileName,
 } from './files';
+import {
+  buildDocumentName,
+  intVal,
+  restCommitWrites,
+  restGetDocument,
+  strVal,
+} from './firestoreRest';
 
 function generateSubmissionId(): string {
   const rand = Math.random().toString(36).slice(2, 10);
@@ -72,7 +75,7 @@ export async function createTeacherSubmission(
     schoolCode.length > VALIDATION.SCHOOL_CODE_MAX ||
     !VALIDATION.SCHOOL_CODE_REGEX.test(schoolCode)
   ) {
-    throw new Error('School code must be 2–20 uppercase letters, digits, or hyphens (e.g. ABB6070).');
+    throw new Error('School code must be 2–20 uppercase letters, digits, or hyphens (e.g. ABC1234).');
   }
   if (
     schoolShortName.length < VALIDATION.SCHOOL_SHORT_NAME_MIN ||
@@ -90,16 +93,18 @@ export async function createTeacherSubmission(
 
   input.onProgress?.('Preparing .roz file and payment slip…', 10);
 
-  const rozChunks = await blobToBase64Chunks(input.rozFile);
+  const [rozChunks, preparedSlip] = await Promise.all([
+    blobToBase64Chunks(input.rozFile, VALIDATION.MAX_CHUNKS_BINARY),
+    preparePaymentSlipImage(input.paymentSlipFile),
+  ]);
+
   if (rozChunks.length > VALIDATION.MAX_CHUNKS_BINARY) {
     throw new Error('The .roz file exceeds the maximum supported size.');
   }
-
-  const preparedSlip = await preparePaymentSlipImage(input.paymentSlipFile);
   if (preparedSlip.size <= 0 || preparedSlip.size > VALIDATION.MAX_IMAGE_FILE_BYTES) {
     throw new Error('Payment slip image must be under 5 MB.');
   }
-  const slipChunks = await blobToBase64Chunks(preparedSlip.blob);
+  const slipChunks = await blobToBase64Chunks(preparedSlip.blob, VALIDATION.MAX_CHUNKS_IMAGE);
   if (slipChunks.length > VALIDATION.MAX_CHUNKS_IMAGE) {
     throw new Error('Payment slip image exceeds the maximum supported size.');
   }
@@ -114,77 +119,103 @@ export async function createTeacherSubmission(
 
   input.onProgress?.('Creating submission record…', 25);
 
-  try {
-    await setDoc(doc(db, 'submissions', submissionId), {
-      schoolCode,
-      schoolShortName,
-      teacherUid: user.uid,
-      teacherName,
-      teacherEmail,
-      status: 'pending',
-      rozFileName,
-      rozFileSize: input.rozFile.size,
-      rozChunkCount: rozChunks.length,
-      paymentSlipName: preparedSlip.name,
-      paymentSlipMime: preparedSlip.mime,
-      paymentSlipSize: preparedSlip.size,
-      paymentSlipChunkCount: slipChunks.length,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, subPath);
-  }
+  await restCommitWrites(
+    [
+      {
+        update: {
+          name: buildDocumentName(subPath),
+          fields: {
+            schoolCode: strVal(schoolCode),
+            schoolShortName: strVal(schoolShortName),
+            teacherUid: strVal(user.uid),
+            teacherName: strVal(teacherName),
+            teacherEmail: strVal(teacherEmail),
+            status: strVal('pending'),
+            rozFileName: strVal(rozFileName),
+            rozFileSize: intVal(input.rozFile.size),
+            rozChunkCount: intVal(rozChunks.length),
+            paymentSlipName: strVal(preparedSlip.name),
+            paymentSlipMime: strVal(preparedSlip.mime),
+            paymentSlipSize: intVal(preparedSlip.size),
+            paymentSlipChunkCount: intVal(slipChunks.length),
+          },
+        },
+        updateTransforms: [
+          { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' },
+          { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' },
+        ],
+        currentDocument: { exists: false },
+      },
+    ],
+    OperationType.CREATE,
+    subPath,
+    'creating submission record',
+  );
 
-  const totalSteps = rozChunks.length + slipChunks.length;
+  const chunkTasks: Array<{
+    chunkId: string;
+    fileKind: FileKind;
+    chunkIndex: number;
+    totalChunks: number;
+    data: string;
+    label: string;
+  }> = [
+    ...rozChunks.map((data, i) => ({
+      chunkId: `roz_${i}`,
+      fileKind: 'roz' as const,
+      chunkIndex: i,
+      totalChunks: rozChunks.length,
+      data,
+      label: rozFileName,
+    })),
+    ...slipChunks.map((data, i) => ({
+      chunkId: `payment_slip_${i}`,
+      fileKind: 'payment_slip' as const,
+      chunkIndex: i,
+      totalChunks: slipChunks.length,
+      data,
+      label: 'payment slip',
+    })),
+  ];
+
+  const totalSteps = chunkTasks.length;
   let completedSteps = 0;
 
   try {
-    for (let i = 0; i < rozChunks.length; i++) {
-      const chunkId = `roz_${i}`;
-      const chunkPath = `${subPath}/files/${chunkId}`;
-      try {
-        await setDoc(doc(db, 'submissions', submissionId, 'files', chunkId), {
-          fileKind: 'roz' satisfies FileKind,
-          chunkIndex: i,
-          totalChunks: rozChunks.length,
-          data: rozChunks[i],
-          uploadedByUid: user.uid,
-          createdAt: serverTimestamp(),
-        });
-      } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, chunkPath);
-      }
-      completedSteps++;
-      const pct = 25 + Math.round((completedSteps / totalSteps) * 70);
-      input.onProgress?.(`Uploading ${rozFileName} (${i + 1}/${rozChunks.length})…`, pct);
-    }
-
-    for (let i = 0; i < slipChunks.length; i++) {
-      const chunkId = `payment_slip_${i}`;
-      const chunkPath = `${subPath}/files/${chunkId}`;
-      try {
-        await setDoc(doc(db, 'submissions', submissionId, 'files', chunkId), {
-          fileKind: 'payment_slip' satisfies FileKind,
-          chunkIndex: i,
-          totalChunks: slipChunks.length,
-          data: slipChunks[i],
-          uploadedByUid: user.uid,
-          createdAt: serverTimestamp(),
-        });
-      } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, chunkPath);
-      }
-      completedSteps++;
-      const pct = 25 + Math.round((completedSteps / totalSteps) * 70);
-      input.onProgress?.(
-        `Uploading payment slip (${i + 1}/${slipChunks.length})…`,
-        pct,
+    for (const task of chunkTasks) {
+      const chunkPath = `${subPath}/files/${task.chunkId}`;
+      await restCommitWrites(
+        [
+          {
+            update: {
+              name: buildDocumentName(chunkPath),
+              fields: {
+                fileKind: strVal(task.fileKind),
+                chunkIndex: intVal(task.chunkIndex),
+                totalChunks: intVal(task.totalChunks),
+                data: strVal(task.data),
+                uploadedByUid: strVal(user.uid),
+              },
+            },
+            updateTransforms: [
+              { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' },
+            ],
+            currentDocument: { exists: false },
+          },
+        ],
+        OperationType.CREATE,
+        chunkPath,
+        `uploading ${task.label}`,
       );
+      completedSteps++;
+      const pct = 25 + Math.round((completedSteps / totalSteps) * 70);
+      input.onProgress?.(`Uploading ${task.label} (${completedSteps}/${totalSteps})…`, pct);
     }
   } catch (err) {
-    // Clean up partial submission if a chunk fails
-    await deleteSubmissionWithFiles(submissionId).catch(() => undefined);
+    await deleteSubmissionWithFiles(submissionId, {
+      rozChunkCount: rozChunks.length,
+      paymentSlipChunkCount: slipChunks.length,
+    }).catch(() => undefined);
     throw err;
   }
 
@@ -228,8 +259,8 @@ export async function fulfillAdminSubmission(
   input.onProgress?.('Encoding main.spl and .rox files…', 10);
 
   const [splChunks, roxChunks] = await Promise.all([
-    blobToBase64Chunks(input.splFile),
-    blobToBase64Chunks(input.roxFile),
+    blobToBase64Chunks(input.splFile, VALIDATION.MAX_CHUNKS_BINARY),
+    blobToBase64Chunks(input.roxFile, VALIDATION.MAX_CHUNKS_BINARY),
   ]);
 
   if (splChunks.length > VALIDATION.MAX_CHUNKS_BINARY) {
@@ -241,91 +272,139 @@ export async function fulfillAdminSubmission(
 
   const subId = input.submission.id;
   const filesColPath = `submissions/${subId}/files`;
+  const isReplacing = input.submission.status === 'completed';
 
-  // Remove any previously uploaded main_spl / rox chunks if admin is replacing files
-  if (input.submission.status === 'completed') {
-    input.onProgress?.('Cleaning previous output files…', 20);
-    try {
-      const existingSnap = await getDocs(
-        query(
-          collection(db, 'submissions', subId, 'files'),
-          where('fileKind', 'in', ['main_spl', 'rox']),
-        ),
-      );
-      for (const existingDoc of existingSnap.docs) {
-        await deleteDoc(existingDoc.ref);
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, filesColPath);
-    }
-  }
+  const chunkTasks: Array<{
+    chunkId: string;
+    fileKind: FileKind;
+    chunkIndex: number;
+    totalChunks: number;
+    data: string;
+    label: string;
+  }> = [
+    ...splChunks.map((data, i) => ({
+      chunkId: `main_spl_${i}`,
+      fileKind: 'main_spl' as const,
+      chunkIndex: i,
+      totalChunks: splChunks.length,
+      data,
+      label: splFileName,
+    })),
+    ...roxChunks.map((data, i) => ({
+      chunkId: `rox_${i}`,
+      fileKind: 'rox' as const,
+      chunkIndex: i,
+      totalChunks: roxChunks.length,
+      data,
+      label: roxFileName,
+    })),
+  ];
 
-  const totalChunks = splChunks.length + roxChunks.length;
+  const totalChunks = chunkTasks.length;
   let uploaded = 0;
 
-  for (let i = 0; i < splChunks.length; i++) {
-    const chunkId = `main_spl_${i}`;
-    const chunkPath = `${filesColPath}/${chunkId}`;
-    try {
-      await setDoc(doc(db, 'submissions', subId, 'files', chunkId), {
-        fileKind: 'main_spl' satisfies FileKind,
-        chunkIndex: i,
-        totalChunks: splChunks.length,
-        data: splChunks[i],
-        uploadedByUid: user.uid,
-        createdAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, chunkPath);
-    }
+  input.onProgress?.(
+    isReplacing ? 'Replacing main.spl and .rox files…' : 'Uploading main.spl and .rox files…',
+    18,
+  );
+
+  // Direct Firestore REST commit writes one chunk per HTTP POST (no WebChannel stream stalling)
+  for (const task of chunkTasks) {
+    const chunkPath = `${filesColPath}/${task.chunkId}`;
+    await restCommitWrites(
+      [
+        {
+          update: {
+            name: buildDocumentName(chunkPath),
+            fields: {
+              fileKind: strVal(task.fileKind),
+              chunkIndex: intVal(task.chunkIndex),
+              totalChunks: intVal(task.totalChunks),
+              data: strVal(task.data),
+              uploadedByUid: strVal(user.uid),
+            },
+          },
+          updateTransforms: [
+            { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' },
+          ],
+        },
+      ],
+      OperationType.WRITE,
+      chunkPath,
+      `uploading ${task.label}`,
+    );
     uploaded++;
     input.onProgress?.(
-      `Uploading ${splFileName} (${i + 1}/${splChunks.length})…`,
-      25 + Math.round((uploaded / totalChunks) * 60),
+      `${isReplacing ? 'Replacing' : 'Uploading'} ${task.label} (${uploaded}/${totalChunks})…`,
+      18 + Math.round((uploaded / totalChunks) * 68),
     );
   }
 
-  for (let i = 0; i < roxChunks.length; i++) {
-    const chunkId = `rox_${i}`;
-    const chunkPath = `${filesColPath}/${chunkId}`;
-    try {
-      await setDoc(doc(db, 'submissions', subId, 'files', chunkId), {
-        fileKind: 'rox' satisfies FileKind,
-        chunkIndex: i,
-        totalChunks: roxChunks.length,
-        data: roxChunks[i],
-        uploadedByUid: user.uid,
-        createdAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, chunkPath);
-    }
-    uploaded++;
-    input.onProgress?.(
-      `Uploading ${roxFileName} (${i + 1}/${roxChunks.length})…`,
-      25 + Math.round((uploaded / totalChunks) * 60),
-    );
-  }
-
-  input.onProgress?.('Publishing files to teacher…', 92);
+  input.onProgress?.('Publishing files to teacher…', 90);
 
   const subPath = `submissions/${subId}`;
-  try {
-    await updateDoc(doc(db, 'submissions', subId), {
-      status: 'completed',
-      splFileName,
-      splFileSize: input.splFile.size,
-      splChunkCount: splChunks.length,
-      roxFileName,
-      roxFileSize: input.roxFile.size,
-      roxChunkCount: roxChunks.length,
-      adminNote,
-      processedByUid: user.uid,
-      processedAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, subPath);
+  await restCommitWrites(
+    [
+      {
+        update: {
+          name: buildDocumentName(subPath),
+          fields: {
+            status: strVal('completed'),
+            splFileName: strVal(splFileName),
+            splFileSize: intVal(input.splFile.size),
+            splChunkCount: intVal(splChunks.length),
+            roxFileName: strVal(roxFileName),
+            roxFileSize: intVal(input.roxFile.size),
+            roxChunkCount: intVal(roxChunks.length),
+            adminNote: strVal(adminNote),
+            processedByUid: strVal(user.uid),
+          },
+        },
+        updateMask: {
+          fieldPaths: [
+            'status',
+            'splFileName',
+            'splFileSize',
+            'splChunkCount',
+            'roxFileName',
+            'roxFileSize',
+            'roxChunkCount',
+            'adminNote',
+            'processedByUid',
+          ],
+        },
+        updateTransforms: [
+          { fieldPath: 'processedAt', setToServerValue: 'REQUEST_TIME' },
+          { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' },
+        ],
+        currentDocument: { exists: true },
+      },
+    ],
+    OperationType.UPDATE,
+    subPath,
+    'publishing submission update',
+  );
+
+  // Remove any surplus trailing chunks in a single atomic REST commit if new file has fewer chunks
+  if (isReplacing) {
+    const prevSplChunks = input.submission.splChunkCount ?? 0;
+    const prevRoxChunks = input.submission.roxChunkCount ?? 0;
+    const surplusDeletes: Array<{ delete: string }> = [];
+    for (let i = splChunks.length; i < prevSplChunks; i++) {
+      surplusDeletes.push({ delete: buildDocumentName(`${filesColPath}/main_spl_${i}`) });
+    }
+    for (let i = roxChunks.length; i < prevRoxChunks; i++) {
+      surplusDeletes.push({ delete: buildDocumentName(`${filesColPath}/rox_${i}`) });
+    }
+    if (surplusDeletes.length > 0) {
+      input.onProgress?.('Cleaning up unused file chunks…', 95);
+      await restCommitWrites(
+        surplusDeletes,
+        OperationType.DELETE,
+        filesColPath,
+        'cleaning up unused file chunks',
+      ).catch(() => undefined);
+    }
   }
 
   input.onProgress?.('Files released to teacher.', 100);
@@ -335,8 +414,45 @@ export async function fetchSubmissionFileBlob(
   submissionId: string,
   fileKind: FileKind,
   mimeType = 'application/octet-stream',
+  expectedChunkCount?: number,
 ): Promise<Blob> {
   const path = `submissions/${submissionId}/files`;
+
+  // Fast path: direct HTTPS GET per deterministic chunk ID via Firestore REST API
+  if (typeof expectedChunkCount === 'number' && expectedChunkCount > 0) {
+    const chunks: Array<{ chunkIndex: number; data: string }> = [];
+    let allFound = true;
+    for (let i = 0; i < expectedChunkCount; i++) {
+      const chunkDoc = await restGetDocument(
+        `${path}/${fileKind}_${i}`,
+        `downloading ${fileKind}`,
+      );
+      if (!chunkDoc || !chunkDoc.fields) {
+        allFound = false;
+        break;
+      }
+      const chunkIdxField = chunkDoc.fields.chunkIndex;
+      const dataField = chunkDoc.fields.data;
+      if (
+        !chunkIdxField ||
+        !('integerValue' in chunkIdxField) ||
+        !dataField ||
+        !('stringValue' in dataField)
+      ) {
+        allFound = false;
+        break;
+      }
+      chunks.push({
+        chunkIndex: Number(chunkIdxField.integerValue),
+        data: dataField.stringValue,
+      });
+    }
+    if (allFound) {
+      return chunksToBlob(chunks, mimeType);
+    }
+  }
+
+  // Fallback query when expectedChunkCount isn't available
   try {
     const snap = await getDocs(
       query(
@@ -363,21 +479,59 @@ export async function fetchSubmissionFileBlob(
   }
 }
 
-export async function deleteSubmissionWithFiles(submissionId: string): Promise<void> {
+export interface KnownChunkCounts {
+  rozChunkCount?: number;
+  paymentSlipChunkCount?: number;
+  splChunkCount?: number;
+  roxChunkCount?: number;
+}
+
+export async function deleteSubmissionWithFiles(
+  submissionId: string,
+  knownCounts?: KnownChunkCounts,
+): Promise<void> {
   const filesPath = `submissions/${submissionId}/files`;
-  try {
-    const snap = await getDocs(collection(db, 'submissions', submissionId, 'files'));
-    for (const chunkDoc of snap.docs) {
-      await deleteDoc(chunkDoc.ref);
+  const chunkDeletes: Array<{ delete: string }> = [];
+
+  if (knownCounts) {
+    for (let i = 0; i < (knownCounts.rozChunkCount ?? 0); i++) {
+      chunkDeletes.push({ delete: buildDocumentName(`${filesPath}/roz_${i}`) });
     }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, filesPath);
+    for (let i = 0; i < (knownCounts.paymentSlipChunkCount ?? 0); i++) {
+      chunkDeletes.push({ delete: buildDocumentName(`${filesPath}/payment_slip_${i}`) });
+    }
+    for (let i = 0; i < (knownCounts.splChunkCount ?? 0); i++) {
+      chunkDeletes.push({ delete: buildDocumentName(`${filesPath}/main_spl_${i}`) });
+    }
+    for (let i = 0; i < (knownCounts.roxChunkCount ?? 0); i++) {
+      chunkDeletes.push({ delete: buildDocumentName(`${filesPath}/rox_${i}`) });
+    }
+  } else {
+    try {
+      const snap = await getDocs(collection(db, 'submissions', submissionId, 'files'));
+      for (const chunkDoc of snap.docs) {
+        chunkDeletes.push({ delete: buildDocumentName(`${filesPath}/${chunkDoc.id}`) });
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, filesPath);
+    }
+  }
+
+  // Delete chunks first while parent submission doc still exists (required by firestore.rules)
+  if (chunkDeletes.length > 0) {
+    await restCommitWrites(
+      chunkDeletes,
+      OperationType.DELETE,
+      filesPath,
+      'removing submission files',
+    );
   }
 
   const subPath = `submissions/${submissionId}`;
-  try {
-    await deleteDoc(doc(db, 'submissions', submissionId));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, subPath);
-  }
+  await restCommitWrites(
+    [{ delete: buildDocumentName(subPath) }],
+    OperationType.DELETE,
+    subPath,
+    'deleting submission record',
+  );
 }

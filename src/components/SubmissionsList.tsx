@@ -113,12 +113,18 @@ export function SubmissionsList({
     submissionId: string,
     fileKind: FileKind,
     filename: string,
+    expectedChunkCount?: number,
   ) => {
     const key = `${submissionId}:${fileKind}`;
     setActionError(null);
     setDownloadingKey(key);
     try {
-      const blob = await fetchSubmissionFileBlob(submissionId, fileKind);
+      const blob = await fetchSubmissionFileBlob(
+        submissionId,
+        fileKind,
+        'application/octet-stream',
+        expectedChunkCount,
+      );
       triggerBlobDownload(blob, filename);
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : `Failed to download ${filename}.`);
@@ -127,11 +133,11 @@ export function SubmissionsList({
     }
   };
 
-  const handleDelete = async (submissionId: string) => {
+  const handleDelete = async (item: SubmissionRecord) => {
     setActionError(null);
-    setDeletingId(submissionId);
+    setDeletingId(item.id);
     try {
-      await deleteSubmissionWithFiles(submissionId);
+      await deleteSubmissionWithFiles(item.id, item);
       setConfirmDeleteId(null);
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : 'Unable to delete submission.');
@@ -318,7 +324,9 @@ export function SubmissionsList({
                         <button
                           type="button"
                           disabled={rozBusy}
-                          onClick={() => handleDownload(item.id, 'roz', item.rozFileName)}
+                          onClick={() =>
+                            handleDownload(item.id, 'roz', item.rozFileName, item.rozChunkCount)
+                          }
                           className="inline-flex items-center gap-1 font-mono text-[#007AFF] dark:text-[#409CFF] hover:text-[#005EC4] dark:hover:text-[#70B5FF] cursor-pointer"
                         >
                           {rozBusy && <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />}
@@ -351,7 +359,12 @@ export function SubmissionsList({
                             type="button"
                             disabled={splBusy}
                             onClick={() =>
-                              handleDownload(item.id, 'main_spl', item.splFileName!)
+                              handleDownload(
+                                item.id,
+                                'main_spl',
+                                item.splFileName!,
+                                item.splChunkCount,
+                              )
                             }
                             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white ios-btn-primary disabled:opacity-55 rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
                           >
@@ -367,7 +380,7 @@ export function SubmissionsList({
                             type="button"
                             disabled={roxBusy}
                             onClick={() =>
-                              handleDownload(item.id, 'rox', item.roxFileName!)
+                              handleDownload(item.id, 'rox', item.roxFileName!, item.roxChunkCount)
                             }
                             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white ios-btn-green disabled:opacity-55 rounded-full transition-all cursor-pointer max-w-full sm:whitespace-nowrap min-h-[38px]"
                           >
@@ -404,7 +417,7 @@ export function SubmissionsList({
                             <button
                               type="button"
                               disabled={deletingId === item.id}
-                              onClick={() => handleDelete(item.id)}
+                              onClick={() => handleDelete(item)}
                               className="px-3 py-1.5 text-xs font-medium text-white bg-[#D70015] hover:bg-[#B80012] rounded-full cursor-pointer whitespace-nowrap min-h-[34px]"
                             >
                               {deletingId === item.id ? 'Removing…' : 'Confirm'}
