@@ -1,9 +1,7 @@
 import { VALIDATION, type AllowedImageMime } from '../types';
 
-// Prefer smaller 180 KB binary chunks (~240 KB base64) for fast, reliable Firestore writes,
-// scaling up to 420 KB (~560 KB base64) only when needed to stay within the Firestore chunk cap.
-const PREFERRED_CHUNK_BYTES = 180 * 1024;
-const MAX_CHUNK_BYTES = 420 * 1024;
+// 420 KB binary slice -> ~560,000 base64 chars, safely under the 600,000-char rule cap & 1 MB Firestore doc limit
+const BINARY_CHUNK_BYTES = 420 * 1024;
 
 function uint8ArrayToBase64(bytes: Uint8Array): string {
   const step = 0x8000;
@@ -24,22 +22,16 @@ function base64ToUint8Array(base64: string): Uint8Array {
   return bytes;
 }
 
-export async function blobToBase64Chunks(
-  blob: Blob,
-  maxChunks: number = VALIDATION.MAX_CHUNKS_BINARY,
-): Promise<string[]> {
+export async function blobToBase64Chunks(blob: Blob): Promise<string[]> {
   const buffer = await blob.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   if (bytes.length === 0) {
     throw new Error('The selected file is empty (0 bytes).');
   }
 
-  const minChunkSizeForCap = Math.ceil(bytes.length / Math.max(1, maxChunks));
-  const chunkSize = Math.min(MAX_CHUNK_BYTES, Math.max(PREFERRED_CHUNK_BYTES, minChunkSizeForCap));
-
   const chunks: string[] = [];
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    const slice = bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length));
+  for (let offset = 0; offset < bytes.length; offset += BINARY_CHUNK_BYTES) {
+    const slice = bytes.subarray(offset, Math.min(offset + BINARY_CHUNK_BYTES, bytes.length));
     chunks.push(uint8ArrayToBase64(slice));
   }
   return chunks;

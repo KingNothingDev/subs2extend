@@ -48,7 +48,7 @@ export function AdminUploadModal({
     setAdminNote(submission.adminNote ?? '');
     setError(null);
     setProgress(null);
-  }, [submission?.id]);
+  }, [submission]);
 
   useEffect(() => {
     if (!submission) return;
@@ -98,12 +98,7 @@ export function AdminUploadModal({
     setError(null);
     setDownloadingRoz(true);
     try {
-      const blob = await fetchSubmissionFileBlob(
-        submission.id,
-        'roz',
-        'application/octet-stream',
-        submission.rozChunkCount,
-      );
+      const blob = await fetchSubmissionFileBlob(submission.id, 'roz');
       triggerBlobDownload(blob, submission.rozFileName);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to download teacher .roz file.');
