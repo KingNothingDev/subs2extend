@@ -7,7 +7,6 @@ import {
 } from 'firebase/auth';
 import {
   collection,
-  limit,
   onSnapshot,
   orderBy,
   query,
@@ -172,7 +171,6 @@ function Subs2ExtenderWorkspace() {
     const q = query(
       collection(db, path),
       where('teacherUid', '==', uid),
-      limit(200),
     );
     const unsubscribe = onSnapshot(
       q,
@@ -203,7 +201,6 @@ function Subs2ExtenderWorkspace() {
     const q = query(
       collection(db, path),
       orderBy('createdAt', 'desc'),
-      limit(200),
     );
     const unsubscribe = onSnapshot(
       q,
