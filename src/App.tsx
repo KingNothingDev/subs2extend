@@ -21,6 +21,8 @@ import {
   Loader2,
   LogOut,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   PlayCircle,
   ShieldCheck,
   Sun,
@@ -39,6 +41,7 @@ const VIDEO_GUIDE_URL =
   'https://drive.google.com/drive/folders/15LM_tDQOuOEG1G1FusC2NefIZVkFeAtp?usp=sharing';
 
 const THEME_STORAGE_KEY = 'subs2extender-theme';
+const SIDEBAR_STORAGE_KEY = 'subs2extender-sidebar-collapsed';
 
 type ActiveTab = 'submit' | 'my-submissions' | 'admin-queue';
 
@@ -93,6 +96,14 @@ function Subs2ExtenderWorkspace() {
     }
   });
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -130,7 +141,16 @@ function Subs2ExtenderWorkspace() {
     }
   }, [darkMode]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarCollapsed));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [sidebarCollapsed]);
+
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
+  const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
@@ -434,37 +454,93 @@ function Subs2ExtenderWorkspace() {
   return (
     <div className="min-h-screen ios-canvas flex">
       {/* Desktop Floating iPadOS 27 Liquid Glass Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-[268px] shrink-0 p-4 sticky top-0 h-screen">
+      <aside
+        className={`hidden lg:flex lg:flex-col shrink-0 p-4 sticky top-0 h-screen transition-[width] duration-200 ease-out ${
+          sidebarCollapsed ? 'w-[96px]' : 'w-[268px]'
+        }`}
+      >
         <div className="flex-1 ios-glass-chrome rounded-[28px] flex flex-col overflow-hidden">
-          <div className="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-900/[0.06] dark:border-white/[0.08]">
-            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap font-[var(--font-display)]">
-              Subs2extender
-            </span>
-            <button
-              type="button"
-              onClick={toggleDarkMode}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="w-9 h-9 rounded-full ios-btn-glass text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shrink-0"
-            >
-              {darkMode ? (
-                <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-700" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+          {sidebarCollapsed ? (
+            <div className="py-3.5 px-2 flex flex-col items-center gap-2 border-b border-slate-900/[0.06] dark:border-white/[0.08]">
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
+                className="w-10 h-10 rounded-full ios-btn-glass text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shrink-0"
+              >
+                <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleDarkMode}
+                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                className="w-9 h-9 rounded-full ios-btn-glass text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shrink-0"
+              >
+                {darkMode ? (
+                  <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4 text-slate-700" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          ) : (
+            <div className="h-16 px-4 flex items-center justify-between gap-2 border-b border-slate-900/[0.06] dark:border-white/[0.08]">
+              <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap font-[var(--font-display)] truncate">
+                Subs2extender
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleDarkMode}
+                  aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                  title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  className="w-8 h-8 rounded-full ios-btn-glass text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shrink-0"
+                >
+                  {darkMode ? (
+                    <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                  ) : (
+                    <Moon className="w-3.5 h-3.5 text-slate-700" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  aria-label="Minimise sidebar"
+                  title="Minimise sidebar"
+                  className="w-8 h-8 rounded-full ios-btn-glass text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shrink-0"
+                >
+                  <PanelLeftClose className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
 
-          <nav className="flex-1 min-h-0 p-3 flex flex-col gap-1 overflow-hidden">
+          <nav
+            className={`flex-1 min-h-0 flex flex-col overflow-hidden ${
+              sidebarCollapsed ? 'p-2 items-center gap-1.5' : 'p-3 gap-1'
+            }`}
+          >
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
+              const itemTitle =
+                typeof item.count === 'number' && item.count > 0
+                  ? `${item.label} (${item.count})`
+                  : item.label;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`relative w-full shrink-0 flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium rounded-2xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
+                  aria-label={itemTitle}
+                  title={sidebarCollapsed ? itemTitle : undefined}
+                  className={`relative shrink-0 flex items-center text-sm font-medium rounded-2xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
+                    sidebarCollapsed
+                      ? 'w-11 h-11 justify-center'
+                      : 'w-full justify-between gap-3 px-3.5 py-2.5'
+                  } ${
                     active
                       ? 'text-[#007AFF] dark:text-[#409CFF]'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.05]'
@@ -479,63 +555,100 @@ function Subs2ExtenderWorkspace() {
                   )}
                   <span className="relative z-10 flex items-center gap-3 min-w-0">
                     <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </span>
-                  {typeof item.count === 'number' && item.count > 0 && (
+                  {!sidebarCollapsed && typeof item.count === 'number' && item.count > 0 && (
                     <span className="relative z-10 text-xs font-mono tabular-nums font-semibold">
                       {item.count}
                     </span>
+                  )}
+                  {sidebarCollapsed && typeof item.count === 'number' && item.count > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 right-1.5 z-10 w-2 h-2 rounded-full bg-[#007AFF] dark:bg-[#409CFF]"
+                    />
                   )}
                 </button>
               );
             })}
 
-            <div className="pt-3 mt-2 border-t border-slate-900/[0.06] dark:border-white/[0.08] flex-1 min-h-0 flex flex-col gap-2.5">
+            <div
+              className={`pt-3 mt-2 border-t border-slate-900/[0.06] dark:border-white/[0.08] flex-1 min-h-0 flex flex-col ${
+                sidebarCollapsed ? 'items-center w-full' : 'gap-2.5'
+              }`}
+            >
               <a
                 href={VIDEO_GUIDE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full shrink-0 flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05] rounded-2xl transition-colors whitespace-nowrap min-h-[44px]"
+                aria-label="Lihat Video"
+                title={sidebarCollapsed ? 'Lihat Video' : undefined}
+                className={`shrink-0 flex items-center text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05] rounded-2xl transition-colors whitespace-nowrap min-h-[44px] ${
+                  sidebarCollapsed
+                    ? 'w-11 h-11 justify-center'
+                    : 'w-full justify-between gap-3 px-3.5 py-2.5'
+                }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <PlayCircle className="w-[18px] h-[18px] text-[#007AFF] dark:text-[#409CFF] shrink-0" aria-hidden="true" />
-                  <span className="truncate">Lihat Video</span>
+                  {!sidebarCollapsed && <span className="truncate">Lihat Video</span>}
                 </span>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
+                {!sidebarCollapsed && (
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
+                )}
               </a>
 
-              <div className="flex-1 min-h-0 px-1 flex items-center justify-center">
-                <img
-                  src="/assets/aistudio/ASC_SUBS_92a4342b.png"
-                  alt="aSc Substitutions extended to 2027 preview"
-                  referrerPolicy="no-referrer"
-                  className="max-h-full max-w-full w-auto h-auto rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.12] bg-white shadow-xs object-contain"
-                />
-              </div>
+              {!sidebarCollapsed && (
+                <div className="flex-1 min-h-0 px-1 flex items-center justify-center">
+                  <img
+                    src="/assets/aistudio/ASC_SUBS_92a4342b.png"
+                    alt="aSc Substitutions extended to 2027 preview"
+                    referrerPolicy="no-referrer"
+                    className="max-h-full max-w-full w-auto h-auto rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.12] bg-white shadow-xs object-contain"
+                  />
+                </div>
+              )}
             </div>
           </nav>
 
-          <div className="p-4 border-t border-slate-900/[0.06] dark:border-white/[0.08] space-y-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`border-t border-slate-900/[0.06] dark:border-white/[0.08] ${
+              sidebarCollapsed ? 'p-2.5 flex flex-col items-center gap-2.5' : 'p-4 space-y-3'
+            }`}
+          >
+            <div
+              className={`flex items-center min-w-0 ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}
+              title={
+                sidebarCollapsed
+                  ? `${user.displayName || 'Signed-in User'} · ${user.email}`
+                  : undefined
+              }
+            >
               <div className="w-9 h-9 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12] text-slate-800 dark:text-slate-100 font-semibold text-sm flex items-center justify-center shrink-0">
                 {userInitial}
               </div>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                  {user.displayName || 'Signed-in User'}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {isAdmin ? 'Admin' : 'Teacher'} · {user.email}
-                </p>
-              </div>
+              {!sidebarCollapsed && (
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {user.displayName || 'Signed-in User'}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {isAdmin ? 'Admin' : 'Teacher'} · {user.email}
+                  </p>
+                </div>
+              )}
             </div>
             <button
               type="button"
               onClick={handleSignOut}
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap min-h-[38px]"
+              aria-label="Sign Out"
+              title={sidebarCollapsed ? 'Sign Out' : undefined}
+              className={`inline-flex items-center justify-center text-xs font-medium text-slate-700 dark:text-slate-200 ios-btn-glass rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                sidebarCollapsed ? 'w-10 h-10' : 'w-full gap-2 px-3 py-2 min-h-[38px]'
+              }`}
             >
-              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-              Sign Out
+              <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              {!sidebarCollapsed && <span>Sign Out</span>}
             </button>
           </div>
         </div>
